@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en" data-region="us">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COIVY — US Edition (Arcade Sky & Pastel Collector)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #fffdf9;
+      --surface: #ffffff;
+      --sky-soft: #e2f2fe;
+      --blue: #3b82f6;
+      --blue-dark: #2563eb;
+      --butter: #fff3c4;
+      --mint: #dff7ec;
+      --mint-ink: #16794f;
+      --periwinkle: #ebe8ff;
+      --coral-pop: #ff6b4a;
+      --ink: #1e2430;
+      --muted: #646d7d;
+      --border: #e5ebf2;
+      --font-head: 'Fredoka', 'Noto Sans JP', sans-serif;
+      --font-body: 'Quicksand', 'Noto Sans JP', sans-serif;
+    }
+    html[data-region="jp"] {
+      --font-head: 'Noto Sans JP', 'Fredoka', sans-serif;
+      --font-body: 'Noto Sans JP', 'Quicksand', sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-body);
+      background: #edf1f6;
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .hidden { display: none !important; }
+
+    /* Top Compare Bar */
+    .compare-bar {
+      position: sticky; top: 0; z-index: 900;
+      background: #171c26; color: #fff;
+      padding: 10px 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans JP', sans-serif;
+      font-size: 12.5px;
+    }
+    .compare-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 600; }
+    .compare-pill {
+      padding: 6px 13px; border-radius: 999px; text-decoration: none;
+      font-weight: 700; font-size: 12px; border: 1px solid rgba(255,255,255,0.2);
+      color: #e5e7eb; background: transparent; cursor: pointer; transition: all .15s;
+    }
+    .compare-pill.active { background: #3b82f6; color: #fff; border-color: #3b82f6; }
+    .compare-pill:hover:not(.active) { background: rgba(255,255,255,0.1); }
+    .compare-right { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    /* Stage */
+    .stage { transition: padding .25s ease; }
+    .shell { background: var(--cream); min-height: 100vh; }
+    .stage.mobile { padding: 26px 16px 48px; display: flex; justify-content: center; }
+    .stage.mobile .shell {
+      width: 390px; max-width: 100%; border-radius: 38px; overflow: hidden;
+      border: 10px solid #171c26; box-shadow: 0 28px 70px rgba(23,28,38,0.28);
+    }
+    .stage.mobile .nav-links { display: none; }
+    .stage.mobile .hero-grid,
+    .stage.mobile .pdp-grid,
+    .stage.mobile .three-grid,
+    .stage.mobile .capsule-grid,
+    .stage.mobile .fits-grid { grid-template-columns: 1fr !important; }
+    .stage.mobile .hero-title { font-size: 34px !important; }
+    .stage.mobile .container { padding: 0 18px; }
+
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+    /* Announcement — Fresh Sky × Sunbeam × Mint (Zero Pink) */
+    .announce {
+      background: linear-gradient(90deg, #d7ecff, #fff2bf, #d7f5e8);
+      color: var(--ink); text-align: center;
+      font-size: 13px; font-weight: 700; padding: 10px 16px;
+    }
+
+    /* Header */
+    .header {
+      background: rgba(255,253,249,0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40;
+    }
+    .header-inner {
+      height: 72px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo {
+      font-family: var(--font-head); font-size: 27px; font-weight: 700;
+      color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 9px;
+      letter-spacing: 0.02em;
+    }
+    .logo-badge {
+      width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .nav-links { display: flex; gap: 24px; }
+    .nav-links a {
+      text-decoration: none; color: var(--ink); font-weight: 700; font-size: 14.5px;
+      padding: 6px 14px; border-radius: 999px; transition: background .15s;
+    }
+    .nav-links a:hover { background: var(--sky-soft); color: var(--blue-dark); }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+    .pill-btn {
+      border: 1.5px solid var(--border); background: #fff; color: var(--ink);
+      padding: 7px 14px; border-radius: 999px; font-weight: 700; font-size: 12.5px; cursor: pointer;
+    }
+    .cart-pill {
+      background: var(--blue); color: #fff; border: none;
+      padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: 13px; cursor: pointer;
+      box-shadow: 0 6px 16px rgba(59,130,246,0.3);
+    }
+
+    /* Hero — Same Smoko Airy Glow, Swapped to Sky Blue + Butter Yellow */
+    .hero {
+      padding: 46px 0 66px;
+      background: radial-gradient(circle at 14% 20%, rgba(191,227,255,0.62), transparent 45%),
+                  radial-gradient(circle at 86% 78%, rgba(255,242,191,0.68), transparent 46%),
+                  var(--cream);
+    }
+    .hero-grid {
+      display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 46px; align-items: center;
+    }
+    .cute-tag {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: #fff; border: 1.5px solid #c5e0fb; color: var(--blue-dark);
+      padding: 6px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      margin-bottom: 18px; box-shadow: 0 4px 12px rgba(59,130,246,0.1);
+    }
+    .hero-title {
+      font-family: var(--font-head); font-size: clamp(36px, 4.7vw, 55px);
+      line-height: 1.11; color: var(--ink); margin-bottom: 16px;
+    }
+    .hero-title span { color: var(--blue); }
+    .hero-desc {
+      font-size: 16px; color: var(--muted); max-width: 500px; margin-bottom: 26px; font-weight: 600;
+    }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
+    .btn-pop {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: var(--blue); color: #fff; text-decoration: none; border: none;
+      padding: 15px 28px; border-radius: 999px; font-family: var(--font-head);
+      font-size: 16px; font-weight: 600; cursor: pointer;
+      box-shadow: 0 10px 24px rgba(59,130,246,0.32); transition: transform .15s, background .15s;
+    }
+    .btn-pop:hover { background: var(--blue-dark); transform: translateY(-2px); }
+    .btn-soft {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: #fff; color: var(--ink); text-decoration: none;
+      border: 2px solid #d9e6f3; padding: 14px 24px; border-radius: 999px;
+      font-family: var(--font-head); font-size: 15px; font-weight: 600; cursor: pointer;
+      transition: background .15s, border-color .15s;
+    }
+    .btn-soft:hover { background: var(--butter); border-color: #f0d776; }
+    .hero-perks { display: flex; flex-wrap: wrap; gap: 15px; font-size: 13px; font-weight: 700; color: var(--muted); }
+
+    /* Hero Media Card (Same Bubbly Smoko Frame in Clean Sky Border) */
+    .media-bubble {
+      position: relative; background: #fff; border-radius: 36px; padding: 14px;
+      box-shadow: 0 22px 50px rgba(59, 130, 246, 0.12);
+      border: 2px solid #dcebfa;
+    }
+    .media-frame {
+      border-radius: 26px; overflow: hidden; aspect-ratio: 4/5;
+      background: linear-gradient(180deg, #eff7ff, #f7fbf9); position: relative;
+    }
+    .media-frame video { width: 100%; height: 100%; object-fit: cover; object-position: center 45%; }
+    .sticker {
+      position: absolute; background: #fff; border-radius: 20px; padding: 10px 15px;
+      font-weight: 700; font-size: 12.5px; box-shadow: 0 10px 24px rgba(30,36,48,0.1);
+      border: 1.5px solid #dcebfa;
+    }
+    .st-1 { top: 20px; right: -12px; background: var(--butter); border-color: #f2da7d; }
+    .st-2 { bottom: 24px; left: -12px; background: var(--mint); border-color: #b1e8cf; color: var(--mint-ink); }
+
+    /* 3 Bubbly Feature Cards (Sky / Butter / Mint — Zero Pink!) */
+    .strip-section { padding: 52px 0; }
+    .sec-head { text-align: center; margin-bottom: 34px; }
+    .sec-head h2 { font-family: var(--font-head); font-size: 32px; margin-bottom: 6px; }
+    .sec-head p { color: var(--muted); font-weight: 600; font-size: 15px; }
+
+    .three-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .pastel-card {
+      border-radius: 28px; padding: 28px 24px; text-align: center;
+      transition: transform .2s;
+    }
+    .pastel-card:hover { transform: translateY(-4px); }
+    .pc-sky { background: var(--sky-soft); }
+    .pc-butter { background: var(--butter); }
+    .pc-mint { background: var(--mint); }
+    .pc-emoji {
+      width: 66px; height: 66px; margin: 0 auto 14px; border-radius: 22px;
+      background: rgba(255,255,255,0.88); display: flex; align-items: center; justify-content: center;
+      font-size: 30px; box-shadow: 0 8px 18px rgba(0,0,0,0.05);
+    }
+    .pastel-card h3 { font-family: var(--font-head); font-size: 19px; margin-bottom: 6px; }
+    .pastel-card p { font-size: 13.5px; color: var(--muted); font-weight: 600; }
+
+    /* US Collector "What Fits Inside" Strip */
+    .fits-wrap {
+      margin-top: 24px; background: #fff; border: 1.5px solid var(--border);
+      border-radius: 26px; padding: 22px 26px;
+    }
+    .fits-title {
+      text-align: center; font-family: var(--font-head); font-size: 17px;
+      margin-bottom: 14px; color: var(--ink);
+    }
+    .fits-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .fit-pill {
+      background: var(--cream); border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px; text-align: center; font-size: 13px; font-weight: 700;
+    }
+    .fit-pill span { display: block; font-size: 22px; margin-bottom: 4px; }
+
+    /* Single-SKU PDP Card */
+    .pdp-section { padding: 30px 0 74px; }
+    .pdp-shell {
+      background: #fff; border-radius: 36px; padding: 34px;
+      border: 2px solid #e2eef9; box-shadow: 0 20px 50px rgba(30,36,48,0.06);
+    }
+    .pdp-grid { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 42px; align-items: center; }
+    .pdp-visual {
+      border-radius: 28px; overflow: hidden; aspect-ratio: 4/5;
+      background: #f2f7fc; border: 1.5px solid #e2eef9;
+    }
+    .pdp-visual video { width: 100%; height: 100%; object-fit: cover; object-position: center 45%; }
+
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .soft-badge {
+      font-size: 11.5px; font-weight: 700; padding: 5px 12px; border-radius: 999px;
+    }
+    .sb-sky { background: var(--sky-soft); color: var(--blue-dark); }
+    .sb-mint { background: var(--mint); color: var(--mint-ink); }
+    .pdp-title { font-family: var(--font-head); font-size: 28px; line-height: 1.25; margin-bottom: 10px; }
+    .pdp-price {
+      font-family: var(--font-head); font-size: 34px; color: var(--blue-dark);
+      display: flex; align-items: baseline; gap: 10px; margin-bottom: 16px;
+    }
+    .pdp-price small { font-size: 13px; color: var(--muted); font-family: var(--font-body); font-weight: 700; }
+
+    .set-box {
+      background: #f8fbff; border: 1.5px dashed #b4d4f8; border-radius: 22px;
+      padding: 18px; margin-bottom: 20px;
+    }
+    .set-box-title { font-weight: 700; font-size: 13.5px; margin-bottom: 10px; color: var(--blue-dark); }
+    .capsule-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .set-item {
+      background: #fff; border-radius: 14px; padding: 10px 12px;
+      font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px;
+      border: 1px solid #e2eef9;
+    }
+
+    .btn-full { width: 100%; padding: 16px; font-size: 17px; margin-bottom: 14px; }
+    .pay-row {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-bottom: 14px;
+    }
+    .pay-chip {
+      font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 10px;
+      background: #f7fafd; border: 1px solid #e2ebf4; color: var(--ink);
+    }
+    .prop-note { font-size: 12px; color: var(--muted); text-align: center; }
+
+    /* Footer — Soft Sky Tint (Zero Pink) */
+    .footer {
+      background: var(--sky-soft); padding: 40px 0; text-align: center;
+      border-top: 2px solid #cbe4fb;
+    }
+    .footer p { font-size: 13px; color: var(--muted); font-weight: 600; margin-top: 8px; }
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: var(--ink); color: #fff; padding: 12px 22px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; z-index: 999;
+    }
+  </style>
+</head>
+<body>
+  <!-- Style Switcher Toolbar -->
+  <div class="compare-bar">
+    <div class="compare-left">
+      <span>🇺🇸 COIVY 美区定制版</span>
+      <a class="compare-pill active" href="v3-us-edition.html">美区清爽天空蓝版（参考原版 A 去粉）</a>
+      <a class="compare-pill" href="v1-smoko-jp-pink-archive.html">原版 A 存档（柔和粉 · 日本站）</a>
+      <a class="compare-pill" href="v1-smoko.html">中性电玩黑按钮版</a>
+    </div>
+    <div class="compare-right">
+      <button class="compare-pill active" data-r="us">🇺🇸 US ($99)</button>
+      <button class="compare-pill" data-r="jp">🇯🇵 JP (¥15,999)</button>
+      <button class="compare-pill active" data-v="desktop">💻 桌面</button>
+      <button class="compare-pill" data-v="mobile">📱 手机</button>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="shell">
+      <div class="announce" data-i="announce">🕹️ FREE Tracked US Shipping on Every COIVY Set · Includes 10 Translucent Capsules! ✨</div>
+
+      <header class="header">
+        <div class="container header-inner">
+          <a href="#" class="logo"><span class="logo-badge"><svg viewBox="0 0 28 28" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="22" height="22" rx="7" fill="#ffffff" stroke="#1e2430" stroke-width="2.2"/><path d="M6.5 14.5V10.5C6.5 8 8.8 6.5 14 6.5C19.2 6.5 21.5 8 21.5 10.5V14.5H6.5Z" fill="#e2f2fe" stroke="#1e2430" stroke-width="1.8"/><circle cx="11.5" cy="11.2" r="2.1" fill="#ffd449"/><circle cx="16.8" cy="11.2" r="2.1" fill="#3b82f6"/><rect x="8.5" y="18" width="6.5" height="3" rx="1.5" fill="#1e2430"/><circle cx="18.8" cy="19.5" r="1.6" fill="#34d399"/></svg></span>coivy</a>
+          <nav class="nav-links">
+            <a href="#buy" data-i="nav1">Shop Set</a>
+            <a href="#vibe" data-i="nav2">Why Collectors Love It</a>
+            <a href="#buy" data-i="nav3">What's Inside</a>
+          </nav>
+          <div class="header-right">
+            <button class="pill-btn" id="miniRegion">🇺🇸 USD</button>
+            <button class="cart-pill" id="cartBtn">🎒 <span id="cartCnt">0</span></button>
+          </div>
+        </div>
+      </header>
+
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <div class="cute-tag" data-i="eyebrow">🕹️ COIVY ORIGINAL · BUILT FOR GAMERS &amp; COLLECTORS</div>
+            <h1 class="hero-title" data-i="h1">Your Playful <span>Arcade</span> Backpack, Ready to Roll.</h1>
+            <p class="hero-desc" data-i="hdesc">
+              A crisp, structured capsule-machine backpack with a panoramic clear dome and 10 pastel empty capsules included—made for mini figures, enamel pins, comic cons, and weekend arcade runs.
+            </p>
+            <div class="cta-row">
+              <a href="#buy" class="btn-pop" data-i="cta1">Shop the Set · $99</a>
+              <a href="#vibe" class="btn-soft" data-i="cta2">See What's Inside 🫧</a>
+            </div>
+            <div class="hero-perks">
+              <span data-i="p1">🚚 Free Tracked US Shipping</span>
+              <span data-i="p2">🫧 10 Capsules Included</span>
+              <span data-i="p3">🛡️ 30-Day Easy Returns</span>
+            </div>
+          </div>
+          <div class="media-bubble">
+            <div class="media-frame">
+              <video src="assets/product.mov" autoplay muted loop playsinline></video>
+            </div>
+            <div class="sticker st-1" data-i="st1">✨ +10 Capsules Included</div>
+            <div class="sticker st-2" data-i="st2">🚚 Free US Shipping</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="strip-section" id="vibe">
+        <div class="container">
+          <div class="sec-head">
+            <h2 data-i="s1t">Made for Gamers, Comic Fans &amp; Collectors</h2>
+            <p data-i="s1d">Inspired by Japanese capsule shops &amp; retro handhelds—clean, unisex, and endlessly customizable.</p>
+          </div>
+          <div class="three-grid">
+            <div class="pastel-card pc-sky">
+              <div class="pc-emoji">🫧</div>
+              <h3 data-i="c1t">10 Pastel Capsules Included</h3>
+              <p data-i="c1d">Comes with 10 glossy translucent capsules so you can load mini figures, dice, or pins right out of the box.</p>
+            </div>
+            <div class="pastel-card pc-butter">
+              <div class="pc-emoji">🕹️</div>
+              <h3 data-i="c2t">Retro Machine Details</h3>
+              <p data-i="c2d">Features Collection Index 01/02/03 icons, turn-dial front graphic, START / POWER accents, and a quick-grab chute pocket.</p>
+            </div>
+            <div class="pastel-card pc-mint">
+              <div class="pc-emoji">🎒</div>
+              <h3 data-i="c3t">Scuff-Free Showcase Dome</h3>
+              <p data-i="c3d">Keep your favorite mini collectibles and charms safe, dust-free, and visible without poking pinholes.</p>
+            </div>
+          </div>
+
+          <div class="fits-wrap">
+            <div class="fits-title" data-i="ft">What Collectors Pack Inside 👇</div>
+            <div class="fits-grid">
+              <div class="fit-pill"><span>🫧</span><div data-i="f1">10× Display Capsules</div></div>
+              <div class="fit-pill"><span>🎮</span><div data-i="f2">Handhelds &amp; Cables</div></div>
+              <div class="fit-pill"><span>🃏</span><div data-i="f3">Card Decks &amp; Dice</div></div>
+              <div class="fit-pill"><span>📱</span><div data-i="f4">Phone, Wallet &amp; Keys</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="pdp-section" id="buy">
+        <div class="container">
+          <div class="pdp-shell">
+            <div class="pdp-grid">
+              <div class="pdp-visual">
+                <video src="assets/product.mov" autoplay muted loop playsinline></video>
+              </div>
+              <div>
+                <div class="badge-row">
+                  <span class="soft-badge sb-sky" data-i="b1">★ COIVY SIGNATURE SET</span>
+                  <span class="soft-badge sb-mint" data-i="b2">FREE TRACKED SHIPPING</span>
+                </div>
+                <h2 class="pdp-title" data-i="pt">COIVY Arcade Display Bag Set (Bag + 10 Empty Capsules)</h2>
+                <div class="pdp-price">
+                  <span id="priceText">$99.00</span>
+                  <small data-i="psub">USD · Free Tracked Shipping Included</small>
+                </div>
+
+                <div class="set-box">
+                  <div class="set-box-title" data-i="incTitle">📦 Everything in Your Box (SKU: COIVY-GB-10CAP)</div>
+                  <div class="capsule-grid">
+                    <div class="set-item"><span>🎒</span><span data-i="inc1">1× COIVY Display Bag</span></div>
+                    <div class="set-item"><span>🫧</span><span data-i="inc2">10× Pastel Empty Capsules</span></div>
+                    <div class="set-item"><span>🔗</span><span data-i="inc3">Adjustable Strap</span></div>
+                    <div class="set-item"><span>🚚</span><span data-i="inc4">Free Tracked Delivery</span></div>
+                  </div>
+                </div>
+
+                <button class="btn-pop btn-full" id="atcBtn" data-i="atc">Add to Bag · $99.00</button>
+
+                <div class="pay-row">
+                  <span class="pay-chip">Shop Pay</span>
+                  <span class="pay-chip">Apple Pay</span>
+                  <span class="pay-chip">Google Pay</span>
+                  <span class="pay-chip">Visa</span>
+                  <span class="pay-chip">Mastercard</span>
+                  <span class="pay-chip">AMEX</span>
+                </div>
+                <p class="prop-note" data-i="note">*Collectible figures &amp; props not included. Includes 1× COIVY bag + 10 empty capsules.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <div class="container">
+          <div class="logo" style="justify-content:center;"><span class="logo-badge"><svg viewBox="0 0 28 28" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="22" height="22" rx="7" fill="#ffffff" stroke="#1e2430" stroke-width="2.2"/><path d="M6.5 14.5V10.5C6.5 8 8.8 6.5 14 6.5C19.2 6.5 21.5 8 21.5 10.5V14.5H6.5Z" fill="#e2f2fe" stroke="#1e2430" stroke-width="1.8"/><circle cx="11.5" cy="11.2" r="2.1" fill="#ffd449"/><circle cx="16.8" cy="11.2" r="2.1" fill="#3b82f6"/><rect x="8.5" y="18" width="6.5" height="3" rx="1.5" fill="#1e2430"/><circle cx="18.8" cy="19.5" r="1.6" fill="#34d399"/></svg></span>coivy</div>
+          <p data-i="foot">© 2026 COIVY · coivylab.com · US Arcade Sky Edition (Pink Replaced)</p>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="toast hidden" id="toast"></div>
+
+  <script>
+    const DICT = {
+      us: {
+        mini: '🇺🇸 USD', price: '$99.00',
+        announce: '🕹️ FREE Tracked US Shipping on Every COIVY Set · Includes 10 Translucent Capsules! ✨',
+        nav1: 'Shop Set', nav2: 'Why Collectors Love It', nav3: "What's Inside",
+        eyebrow: '🕹️ COIVY ORIGINAL · BUILT FOR GAMERS & COLLECTORS',
+        h1: 'Your Playful <span>Arcade</span> Backpack, Ready to Roll.',
+        hdesc: 'A crisp, structured capsule-machine backpack with a panoramic clear dome and 10 pastel empty capsules included—made for mini figures, enamel pins, comic cons, and weekend arcade runs.',
+        cta1: 'Shop the Set · $99', cta2: "See What's Inside 🫧",
+        p1: '🚚 Free Tracked US Shipping', p2: '🫧 10 Capsules Included', p3: '🛡️ 30-Day Easy Returns',
+        st1: '✨ +10 Capsules Included', st2: '🚚 Free US Shipping',
+        s1t: 'Made for Gamers, Comic Fans & Collectors', s1d: 'Inspired by Japanese capsule shops & retro handhelds—clean, unisex, and endlessly customizable.',
+        c1t: '10 Pastel Capsules Included', c1d: 'Comes with 10 glossy translucent capsules so you can load mini figures, dice, or pins right out of the box.',
+        c2t: 'Retro Machine Details', c2d: 'Features Collection Index 01/02/03 icons, turn-dial front graphic, START / POWER accents, and a quick-grab chute pocket.',
+        c3t: 'Scuff-Free Showcase Dome', c3d: 'Keep your favorite mini collectibles and charms safe, dust-free, and visible without poking pinholes.',
+        ft: 'What Collectors Pack Inside 👇',
+        f1: '10× Display Capsules', f2: 'Handhelds & Cables', f3: 'Card Decks & Dice', f4: 'Phone, Wallet & Keys',
+        b1: '★ COIVY SIGNATURE SET', b2: 'FREE TRACKED SHIPPING',
+        pt: 'COIVY Arcade Display Bag Set (Bag + 10 Empty Capsules)',
+        psub: 'USD · Free Tracked Shipping Included',
+        incTitle: '📦 Everything in Your Box (SKU: COIVY-GB-10CAP)',
+        inc1: '1× COIVY Display Bag', inc2: '10× Pastel Empty Capsules', inc3: 'Adjustable Strap', inc4: 'Free Tracked Delivery',
+        atc: 'Add to Bag · $99.00',
+        note: '*Collectible figures & props not included. Includes 1× COIVY bag + 10 empty capsules.',
+        foot: '© 2026 COIVY · coivylab.com · US Arcade Sky Edition (Pink Replaced)'
+      },
+      jp: {
+        mini: '🇯🇵 JPY', price: '¥15,999',
+        announce: '🕹️ 全品・追跡付き送料無料｜半透明パステル空カプセル10個がセットに ✨',
+        nav1: '商品を見る', nav2: 'こだわりの仕様', nav3: 'セット内容',
+        eyebrow: '🕹️ COIVY オリジナル・ゲーム＆ホビー向けリュック',
+        h1: '好きを詰めて歩く、<span>背負えるカプセルマシン</span>。',
+        hdesc: '透明アーチ窓と10個の空カプセルがセットになったディスプレイリュック。ミニフィギュアやピンズ、携帯ゲーム機やカードケースを守りながら軽やかに持ち歩けます。',
+        cta1: 'セットを見る · ¥15,999', cta2: 'セット内容をチェック 🫧',
+        p1: '🚚 全国送料無料（追跡付き）', p2: '🫧 空カプセル10個付属', p3: '🛡️ 初期不良交換対応',
+        st1: '✨ 空カプセル10個付き', st2: '🚚 全国送料無料',
+        s1t: 'ゲーム・ホビー好きのためのクリーン設計', s1d: 'ユニセックスで使いやすい爽やかパステル配色と本格マシン風ディテール。',
+        c1t: '半透明の空カプセル10個付属', c1d: '届いたその日からカスタム開始！ミニフィギュアやピンズを傷つけず飾れます。',
+        c2t: 'レトロ機風のこだわりパネル', c2d: '01/02/03インデックスやダイヤル、START/POWER、取り出し口風ポケットを再現。',
+        c3t: '大切なグッズを優しくガード', c3d: 'ピンで穴を開けずに飾れるから、大切なコレクションもホコリや傷から守ります。',
+        ft: 'こんなアイテムがすっきり収納 👇',
+        f1: '空カプセル × 10個', f2: '携帯ゲーム機・ケーブル', f3: 'カードケース・小物', f4: 'スマホ・財布・鍵',
+        b1: '★ COIVY シグネチャーセット', b2: '全国送料無料（税込）',
+        pt: 'COIVY アーケード・ディスプレイリュックセット（本体1点＋空カプセル10個）',
+        psub: '税込・追跡付き送料無料',
+        incTitle: '📦 お届けセット内容（SKU: COIVY-GB-10CAP）',
+        inc1: 'COIVY リュック本体 × 1', inc2: 'パステル空カプセル × 10個', inc3: '調整可能ストラップ', inc4: '追跡付き送料無料',
+        atc: 'カートに入れる · ¥15,999（税込）',
+        note: '※写真内の小物・フィギュア等は収納イメージです。本体1点＋空カプセル10個のみ付属します。',
+        foot: '© 2026 COIVY · coivylab.com/ja · 特定商取引法に基づく表記'
+      }
+    };
+    let region = 'us', cnt = 0;
+    function applyRegion(r) {
+      region = r;
+      document.documentElement.dataset.region = r;
+      const d = DICT[r];
+      document.querySelectorAll('[data-r]').forEach(b => b.classList.toggle('active', b.dataset.r === r));
+      document.getElementById('miniRegion').textContent = d.mini;
+      document.getElementById('priceText').textContent = d.price;
+      document.querySelectorAll('[data-i]').forEach(el => {
+        const k = el.dataset.i;
+        if (k === 'h1') el.innerHTML = d[k]; else el.textContent = d[k];
+      });
+    }
+    document.querySelectorAll('[data-r]').forEach(b => b.addEventListener('click', () => applyRegion(b.dataset.r)));
+    document.getElementById('miniRegion').addEventListener('click', () => applyRegion(region === 'us' ? 'jp' : 'us'));
+    document.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('active', x === b));
+      document.getElementById('stage').classList.toggle('mobile', b.dataset.v === 'mobile');
+    }));
+    document.getElementById('atcBtn').addEventListener('click', () => {
+      cnt++; document.getElementById('cartCnt').textContent = cnt;
+      const t = document.getElementById('toast');
+      t.textContent = region === 'jp' ? '🕹️ カートに追加しました（¥15,999 税込）' : '🕹️ Added COIVY Set ($99.00) to bag!';
+      t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 2000);
+    });
+    applyRegion('us');
+  </script>
+</body>
+</html>

@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en" data-region="us">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COIVY — Version A: Retro Console & Arcade Collector Edition (US & JP)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@600;700&family=Noto+Sans+JP:wght@400;500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #f7f6f2;
+      --surface: #ffffff;
+      --sand: #eeece6;
+      --blue-bg: #e7f0ff;
+      --blue: #2563eb;
+      --yellow-bg: #fff4cc;
+      --yellow-ink: #b45309;
+      --red-bg: #ffeae7;
+      --red: #ff4d3d;
+      --mint-bg: #e1f6ec;
+      --mint-ink: #157347;
+      --ink: #161922;
+      --muted: #5c6373;
+      --border: #e3e1d8;
+      --font-head: 'Fredoka', 'Noto Sans JP', sans-serif;
+      --font-body: 'Plus Jakarta Sans', 'Noto Sans JP', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+    html[data-region="jp"] {
+      --font-head: 'Noto Sans JP', 'Fredoka', sans-serif;
+      --font-body: 'Noto Sans JP', 'Plus Jakarta Sans', sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-body);
+      background: #e6e4dd;
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    .hidden { display: none !important; }
+
+    /* Top Compare Bar */
+    .compare-bar {
+      position: sticky; top: 0; z-index: 900;
+      background: #141720; color: #fff;
+      padding: 10px 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans JP', sans-serif;
+      font-size: 12.5px;
+    }
+    .compare-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 600; }
+    .compare-pill {
+      padding: 6px 13px; border-radius: 999px; text-decoration: none;
+      font-weight: 700; font-size: 12px; border: 1px solid rgba(255,255,255,0.2);
+      color: #e5e7eb; background: transparent; cursor: pointer; transition: all .15s;
+    }
+    .compare-pill.active { background: #3b82f6; color: #fff; border-color: #3b82f6; }
+    .compare-pill:hover:not(.active) { background: rgba(255,255,255,0.1); }
+    .compare-right { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    /* Stage */
+    .stage { transition: padding .25s ease; }
+    .shell { background: var(--cream); min-height: 100vh; }
+    .stage.mobile { padding: 26px 16px 48px; display: flex; justify-content: center; }
+    .stage.mobile .shell {
+      width: 390px; max-width: 100%; border-radius: 38px; overflow: hidden;
+      border: 10px solid #141720; box-shadow: 0 28px 70px rgba(20,23,32,0.3);
+    }
+    .stage.mobile .nav-links { display: none; }
+    .stage.mobile .hero-grid,
+    .stage.mobile .pdp-grid,
+    .stage.mobile .three-grid,
+    .stage.mobile .capsule-grid,
+    .stage.mobile .gacha-inline-grid { grid-template-columns: 1fr !important; }
+    .stage.mobile .hero-title { font-size: 33px !important; }
+    .stage.mobile .container { padding: 0 18px; }
+
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+    /* Announcement — Crisp Retro Console Bar */
+    .announce {
+      background: var(--ink);
+      color: #ffffff; text-align: center;
+      font-size: 12.5px; font-weight: 700; padding: 10px 16px;
+      letter-spacing: 0.02em;
+    }
+    .announce span { color: #ffd449; }
+
+    /* Header */
+    .header {
+      background: rgba(247,246,242,0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40;
+    }
+    .header-inner {
+      height: 72px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo {
+      font-family: var(--font-head); font-size: 26px; font-weight: 700;
+      color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 9px;
+      letter-spacing: 0.04em;
+    }
+    /* Iconic Poké/Gacha Capsule split circle in Arcade Red + White */
+    .logo-badge {
+      width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .nav-links { display: flex; gap: 22px; }
+    .nav-links a {
+      text-decoration: none; color: var(--ink); font-weight: 700; font-size: 14px;
+      padding: 6px 14px; border-radius: 999px; transition: background .15s;
+    }
+    .nav-links a:hover { background: var(--blue-bg); color: var(--blue); }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+    .pill-btn {
+      border: 1.5px solid var(--border); background: #fff; color: var(--ink);
+      padding: 7px 14px; border-radius: 999px; font-weight: 700; font-size: 12.5px; cursor: pointer;
+    }
+    .cart-pill {
+      background: var(--ink); color: #fff; border: none;
+      padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: 13px; cursor: pointer;
+      box-shadow: 0 6px 16px rgba(22,25,34,0.16);
+    }
+
+    /* Hero — Clean Handheld Shell Cream + Visible Dual Pastel Bubbles */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 52px 0 72px;
+      background: radial-gradient(circle at 14% 24%, rgba(191,219,254,0.88), transparent 44%),
+                  radial-gradient(circle at 32% 76%, rgba(254,240,138,0.55), transparent 36%),
+                  radial-gradient(circle at 86% 78%, rgba(255,244,204,0.82), transparent 44%),
+                  var(--cream);
+    }
+    .hero-grid {
+      position: relative; z-index: 2;
+      display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 48px; align-items: center;
+    }
+    .hero-copy {
+      position: relative;
+      z-index: 2;
+    }
+    /* Soft decorative pastel bubbles behind the Hero text */
+    .hero-copy::before {
+      content: '';
+      position: absolute;
+      top: -28px; left: -34px;
+      width: 240px; height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(147,197,253,0.42) 0%, rgba(147,197,253,0) 70%);
+      z-index: -1;
+      pointer-events: none;
+    }
+    .hero-copy::after {
+      content: '';
+      position: absolute;
+      bottom: -24px; left: 110px;
+      width: 210px; height: 210px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(253,224,71,0.34) 0%, rgba(253,224,71,0) 70%);
+      z-index: -1;
+      pointer-events: none;
+    }
+    .arcade-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #fff; border: 1.5px solid #cbd5e1; color: var(--ink);
+      padding: 6px 14px; border-radius: 999px; font-family: var(--font-mono);
+      font-size: 11.5px; font-weight: 700; margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(22,25,34,0.06);
+    }
+    .tag-dots { display: inline-flex; gap: 4px; }
+    .td { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .td-b { background: var(--blue); }
+    .td-y { background: #f59e0b; }
+    .td-r { background: var(--red); }
+
+    .hero-title {
+      font-family: var(--font-head); font-size: clamp(36px, 4.5vw, 54px);
+      line-height: 1.14; color: var(--ink); margin-bottom: 18px;
+      letter-spacing: -0.02em;
+    }
+    html[data-region="jp"] .hero-title {
+      font-size: clamp(28px, 3.4vw, 44px);
+      line-height: 1.26;
+    }
+    .hero-title span {
+      color: var(--blue);
+    }
+    .hero-desc {
+      font-size: 15.5px; color: var(--muted); max-width: 500px; margin-bottom: 26px; font-weight: 500;
+      line-height: 1.72;
+    }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: var(--ink); color: #fff; text-decoration: none; border: none;
+      padding: 15px 28px; border-radius: 999px; font-family: var(--font-head);
+      font-size: 16px; font-weight: 600; cursor: pointer;
+      box-shadow: 0 10px 24px rgba(22,25,34,0.2); transition: transform .15s, background .15s;
+    }
+    .btn-primary:hover { background: var(--red); transform: translateY(-2px); }
+    .btn-soft {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: #fff; color: var(--ink); text-decoration: none;
+      border: 2px solid var(--border); padding: 14px 24px; border-radius: 999px;
+      font-family: var(--font-head); font-size: 15px; font-weight: 600; cursor: pointer;
+      transition: background .15s, border-color .15s;
+    }
+    .btn-soft:hover { background: var(--yellow-bg); border-color: #ecd171; }
+    .hero-perks { display: flex; flex-wrap: wrap; gap: 9px; font-size: 12.5px; font-weight: 700; }
+    .perk-bubble {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 13px; border-radius: 999px;
+      border: 1px solid rgba(22,25,34,0.08);
+      box-shadow: 0 3px 8px rgba(22,25,34,0.04);
+    }
+    .pb-mint { background: var(--mint-bg); color: var(--mint-ink); }
+    .pb-blue { background: var(--blue-bg); color: var(--blue); }
+    .pb-yellow { background: var(--yellow-bg); color: var(--yellow-ink); }
+
+    /* Hero Media */
+    .media-bubble {
+      position: relative; background: #fff; border-radius: 32px; padding: 14px;
+      box-shadow: 0 22px 50px rgba(22, 25, 34, 0.1);
+      border: 1.5px solid var(--border);
+    }
+    .media-frame {
+      border-radius: 22px; overflow: hidden; aspect-ratio: 4/5;
+      background: linear-gradient(180deg, #eff4fa, #f5f4ef); position: relative;
+    }
+    .media-frame video { width: 100%; height: 100%; object-fit: cover; object-position: center 45%; }
+    .sticker {
+      position: absolute; background: #fff; border-radius: 16px; padding: 9px 14px;
+      font-family: var(--font-mono); font-weight: 700; font-size: 11.5px;
+      box-shadow: 0 10px 24px rgba(22,25,34,0.12);
+      border: 1.5px solid var(--ink);
+    }
+    .st-1 { top: 20px; right: -12px; background: var(--yellow-bg); color: var(--ink); }
+    .st-2 { bottom: 24px; left: -12px; background: var(--mint-bg); color: var(--mint-ink); border-color: #86d8b3; }
+
+    /* 01 / 02 / 03 Index Cards (Matches the backpack's exact control panel!) */
+    .strip-section { padding: 54px 0; }
+    .sec-head { text-align: center; margin-bottom: 34px; }
+    .sec-kicker {
+      display: inline-block; font-family: var(--font-mono); font-size: 11.5px; font-weight: 700;
+      color: var(--blue); letter-spacing: 0.08em; margin-bottom: 6px;
+    }
+    .sec-head h2 { font-family: var(--font-head); font-size: 32px; margin-bottom: 6px; }
+    .sec-head p { color: var(--muted); font-weight: 500; font-size: 15px; }
+
+    .three-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .index-card {
+      border-radius: 26px; padding: 26px 24px; text-align: left;
+      transition: transform .2s; border: 1.5px solid rgba(22,25,34,0.08);
+    }
+    .index-card:hover { transform: translateY(-4px); }
+    .ic-blue { background: var(--blue-bg); }
+    .ic-yellow { background: var(--yellow-bg); }
+    .ic-red { background: var(--red-bg); }
+
+    .ic-top {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;
+    }
+    .ic-num {
+      font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+      background: rgba(255,255,255,0.85); padding: 4px 10px; border-radius: 999px;
+      color: var(--ink);
+    }
+    .ic-icon {
+      width: 44px; height: 44px; border-radius: 14px; background: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 20px;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.06);
+    }
+    .index-card h3 { font-family: var(--font-head); font-size: 19px; margin-bottom: 6px; }
+    .index-card p { font-size: 13.5px; color: var(--muted); font-weight: 500; }
+
+    /* Single-SKU PDP Card */
+    .pdp-section { padding: 28px 0 76px; }
+    .pdp-shell {
+      background: #fff; border-radius: 34px; padding: 34px;
+      border: 1.5px solid var(--border); box-shadow: 0 20px 50px rgba(22,25,34,0.06);
+    }
+    .pdp-grid { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 42px; align-items: center; }
+    .pdp-visual {
+      border-radius: 24px; overflow: hidden; aspect-ratio: 4/5;
+      background: #f2f4f8; border: 1px solid var(--border);
+    }
+    .pdp-visual video { width: 100%; height: 100%; object-fit: cover; object-position: center 45%; }
+
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .soft-badge {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+      padding: 5px 12px; border-radius: 999px;
+    }
+    .sb-blue { background: var(--blue-bg); color: var(--blue); }
+    .sb-mint { background: var(--mint-bg); color: var(--mint-ink); }
+    .pdp-title { font-family: var(--font-head); font-size: 28px; line-height: 1.24; margin-bottom: 10px; }
+    .pdp-price {
+      font-family: var(--font-head); font-size: 34px; color: var(--ink);
+      display: flex; align-items: baseline; gap: 10px; margin-bottom: 16px;
+    }
+    .pdp-price small { font-size: 13px; color: var(--muted); font-family: var(--font-body); font-weight: 600; }
+
+    .set-box {
+      background: var(--cream); border: 1.5px dashed #cbd5e1; border-radius: 20px;
+      padding: 18px; margin-bottom: 20px;
+    }
+    .set-box-title {
+      font-family: var(--font-mono); font-weight: 700; font-size: 12px;
+      margin-bottom: 12px; color: var(--ink); letter-spacing: 0.02em;
+    }
+    .capsule-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .set-item {
+      background: #fff; border-radius: 14px; padding: 10px 12px;
+      font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .btn-full { width: 100%; padding: 16px; font-size: 17px; margin-bottom: 14px; }
+    .pay-row {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-bottom: 14px;
+    }
+    .pay-chip {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+      padding: 5px 10px; border-radius: 8px;
+      background: var(--cream); border: 1px solid var(--border); color: var(--ink);
+    }
+    .prop-note { font-size: 12px; color: var(--muted); text-align: center; }
+
+    /* Footer */
+    .footer {
+      background: var(--sand); padding: 40px 0; text-align: center;
+      border-top: 1.5px solid var(--border);
+    }
+    .footer p { font-size: 13px; color: var(--muted); font-weight: 600; margin-top: 8px; }
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: var(--ink); color: #fff; padding: 12px 22px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; z-index: 1200;
+    }
+
+    /* ===== Inline Interactive Gacha Section (#gacha-play) ===== */
+    .gacha-section { padding: 12px 0 46px; }
+    .gacha-inline-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f4f8ff 55%, #fffbee 100%);
+      border: 2px solid var(--ink);
+      border-radius: 34px;
+      padding: 36px 40px;
+      box-shadow: 0 20px 48px rgba(22,25,34,0.08);
+    }
+    .gacha-inline-grid {
+      display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 38px; align-items: center;
+    }
+    .gacha-inline-copy { text-align: left; }
+    .gacha-inline-copy h2 {
+      font-family: var(--font-head); font-size: clamp(26px, 3.2vw, 36px);
+      line-height: 1.18; margin-bottom: 10px;
+    }
+    .gacha-inline-copy p {
+      font-size: 15px; color: var(--muted); margin-bottom: 20px; max-width: 460px;
+    }
+    .gm-machine-lg {
+      width: 248px; margin: 0 auto; position: relative;
+      background: #ffffff; border: 3px solid var(--ink);
+      border-radius: 34px 34px 22px 22px; padding: 16px 16px 18px;
+      box-shadow: 10px 10px 0 var(--ink);
+    }
+    .gm-machine-lg .gm-dome { height: 124px; border-radius: 26px 26px 12px 12px; margin-bottom: 14px; }
+    .gm-machine-lg .gm-cap { width: 38px; height: 38px; }
+    .gm-machine-lg .gc1 { bottom: 6px; left: 12px; }
+    .gm-machine-lg .gc2 { bottom: 8px; left: 58px; }
+    .gm-machine-lg .gc3 { bottom: 6px; left: 106px; }
+    .gm-machine-lg .gc4 { bottom: 8px; right: 14px; }
+    .gm-machine-lg .gc5 { top: 28px; left: 36px; }
+    .gm-machine-lg .gc6 { top: 22px; right: 40px; }
+    .gm-machine-lg .gm-chute { width: 68px; height: 42px; }
+    .gm-machine-lg .gm-dropped { width: 34px; height: 34px; }
+    .gm-machine-lg .gm-dial-btn { width: 66px; height: 66px; }
+    .gm-machine-lg .gm-dial-bar { width: 46px; height: 9px; }
+    .gm-inline-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .gm-replay-btn {
+      background: #fff; border: 1.5px solid var(--border); color: var(--muted);
+      padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .gm-replay-btn:hover { border-color: var(--ink); color: var(--ink); }
+    .gm-inline-form { display: flex; flex-wrap: wrap; gap: 10px; }
+    .gm-inline-form input {
+      flex: 1; min-width: 220px; padding: 14px 18px; border-radius: 999px;
+      border: 1.5px solid #cbd5e1; background: #fff; font-size: 14.5px; outline: none;
+    }
+    .gm-inline-form input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.14); }
+    @media (max-width: 820px) {
+      .gacha-inline-grid { grid-template-columns: 1fr; text-align: center; }
+      .gacha-inline-copy { text-align: center; }
+      .gacha-inline-copy p { margin-left: auto; margin-right: auto; }
+      .gm-inline-actions { justify-content: center; }
+      .gacha-inline-card { padding: 26px 20px; }
+    }
+
+    /* ===== COIVY Gacha Email Capture Widget ===== */
+    .gacha-fab {
+      position: fixed; right: 22px; bottom: 22px; z-index: 880;
+      display: inline-flex; align-items: center; gap: 9px;
+      background: var(--ink); color: #fff; border: 2px solid #fff;
+      padding: 11px 18px; border-radius: 999px;
+      font-family: var(--font-head); font-size: 14px; font-weight: 600;
+      cursor: pointer; box-shadow: 0 12px 28px rgba(22,25,34,0.28);
+      animation: fabFloat 2.8s ease-in-out infinite;
+      transition: transform .15s, background .15s;
+    }
+    .gacha-fab:hover { background: var(--blue); transform: translateY(-3px) scale(1.03); }
+    .gacha-fab-dot {
+      width: 10px; height: 10px; border-radius: 50%; background: #ffd449;
+      box-shadow: 0 0 0 4px rgba(255,212,73,0.3);
+    }
+    @keyframes fabFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .gacha-backdrop {
+      position: fixed; inset: 0; z-index: 1050;
+      background: rgba(22, 25, 34, 0.58); backdrop-filter: blur(5px);
+      display: flex; align-items: center; justify-content: center; padding: 18px;
+    }
+    .gacha-modal {
+      position: relative; width: 430px; max-width: 100%;
+      background: var(--cream); border: 2.5px solid var(--ink);
+      border-radius: 30px; padding: 26px 24px 24px; text-align: center;
+      box-shadow: 0 24px 60px rgba(22,25,34,0.32);
+      animation: modalPop .28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.92) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .gacha-close {
+      position: absolute; top: 14px; right: 14px;
+      width: 32px; height: 32px; border-radius: 50%;
+      border: 1.5px solid var(--border); background: #fff;
+      font-weight: 800; color: var(--ink); cursor: pointer;
+    }
+    .gacha-close:hover { background: var(--red-bg); color: var(--red); }
+
+    /* Mini COIVY Gacha Machine Graphic */
+    .gm-machine {
+      width: 196px; margin: 0 auto 14px; position: relative;
+      background: #ffffff; border: 2.5px solid var(--ink);
+      border-radius: 28px 28px 18px 18px; padding: 12px 12px 14px;
+      box-shadow: 0 10px 22px rgba(22,25,34,0.1);
+    }
+    .gm-dome {
+      height: 98px; border-radius: 24px 24px 10px 10px;
+      background: linear-gradient(180deg, #e7f0ff 0%, #f8fbff 100%);
+      border: 2px solid var(--ink); position: relative; overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .gm-dome::after {
+      content: ''; position: absolute; top: 8px; left: 12px;
+      width: 36px; height: 10px; border-radius: 999px;
+      background: rgba(255,255,255,0.75); transform: rotate(-18deg);
+    }
+    .gm-cap {
+      position: absolute; width: 30px; height: 30px; border-radius: 50%;
+      border: 2px solid var(--ink); transition: transform .2s;
+    }
+    .gc1 { bottom: 4px; left: 10px; background: linear-gradient(180deg, #60a5fa 50%, #fff 50%); }
+    .gc2 { bottom: 6px; left: 46px; background: linear-gradient(180deg, #ffd449 50%, #fff 50%); }
+    .gc3 { bottom: 4px; left: 84px; background: linear-gradient(180deg, #6ee7b7 50%, #fff 50%); }
+    .gc4 { bottom: 6px; right: 12px; background: linear-gradient(180deg, #c4b5fd 50%, #fff 50%); }
+    .gc5 { top: 24px; left: 28px; background: linear-gradient(180deg, #fb7185 50%, #fff 50%); }
+    .gc6 { top: 20px; right: 32px; background: linear-gradient(180deg, #7dd3fc 50%, #fff 50%); }
+
+    .gm-dome.shaking .gc1 { animation: capShake1 .35s infinite alternate; }
+    .gm-dome.shaking .gc2 { animation: capShake2 .3s infinite alternate; }
+    .gm-dome.shaking .gc3 { animation: capShake1 .28s infinite alternate-reverse; }
+    .gm-dome.shaking .gc4 { animation: capShake2 .32s infinite alternate-reverse; }
+    .gm-dome.shaking .gc5 { animation: capShake2 .25s infinite alternate; }
+    .gm-dome.shaking .gc6 { animation: capShake1 .27s infinite alternate; }
+
+    @keyframes capShake1 {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      50% { transform: translate(5px, -12px) rotate(22deg); }
+      100% { transform: translate(-4px, -6px) rotate(-18deg); }
+    }
+    @keyframes capShake2 {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      50% { transform: translate(-6px, -14px) rotate(-25deg); }
+      100% { transform: translate(4px, -4px) rotate(16deg); }
+    }
+
+    .gm-panel {
+      display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 8px;
+    }
+    .gm-left { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+    .gm-index-dots { display: flex; gap: 5px; }
+    .gm-index-dots span { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--ink); }
+    .gm-chute {
+      width: 54px; height: 34px; border-radius: 16px 16px 6px 6px;
+      background: #e2e5ec; border: 2px solid var(--ink);
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: visible;
+    }
+    .gm-dropped {
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 2px solid var(--ink);
+      background: linear-gradient(180deg, #ffd449 50%, #fff 50%);
+      animation: capDrop .55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes capDrop {
+      0% { transform: translateY(-24px) scale(0.5); opacity: 0; }
+      70% { transform: translateY(4px) scale(1.12); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .gm-dial-btn {
+      width: 54px; height: 54px; margin: 0 auto; border-radius: 50%;
+      background: #fff; border: 2.5px solid var(--ink);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1), box-shadow .15s;
+      box-shadow: 0 4px 10px rgba(22,25,34,0.12);
+    }
+    .gm-dial-btn:hover { box-shadow: 0 0 0 4px rgba(37,99,235,0.2); }
+    .gm-dial-bar {
+      width: 38px; height: 8px; border-radius: 6px; background: var(--ink);
+      display: block;
+    }
+    .gm-dial-btn.turning { transform: rotate(720deg); }
+
+    .gm-kicker {
+      display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+      background: var(--yellow-bg); color: var(--yellow-ink);
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
+    }
+    .gacha-modal h3 { font-family: var(--font-head); font-size: 23px; line-height: 1.22; margin-bottom: 6px; }
+    .gacha-modal p { font-size: 13.5px; color: var(--muted); margin-bottom: 16px; }
+
+    .gm-prize-banner {
+      background: var(--blue-bg); border: 1.5px solid #bfdbfe; border-radius: 16px;
+      padding: 12px 14px; margin-bottom: 14px;
+      animation: modalPop .3s ease;
+    }
+    .gm-prize-banner strong { display: block; font-family: var(--font-head); font-size: 22px; color: var(--blue); }
+    .gm-prize-banner span { font-size: 12.5px; font-weight: 600; color: var(--ink); }
+
+    .gm-form { display: flex; flex-direction: column; gap: 10px; }
+    .gm-form input {
+      padding: 13px 16px; border-radius: 999px; border: 1.5px solid #cbd5e1;
+      background: #fff; font-size: 14px; outline: none;
+    }
+    .gm-form input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+
+    .gm-code-box {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #fff; border: 2px dashed var(--ink); border-radius: 16px;
+      padding: 10px 14px; margin-top: 10px;
+    }
+    .gm-code-box code { font-family: var(--font-mono); font-size: 20px; font-weight: 800; letter-spacing: 0.08em; color: var(--blue); }
+    .gm-copy-btn {
+      border: none; background: var(--ink); color: #fff;
+      padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: 12.5px; cursor: pointer;
+    }
+    .gm-copy-btn:hover { background: var(--blue); }
+    .gm-skip {
+      display: inline-block; margin-top: 12px; font-size: 12px; color: var(--muted);
+      background: none; border: none; cursor: pointer; text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <!-- Style Switcher Toolbar -->
+  <div class="compare-bar">
+    <div class="compare-left">
+      <span>🕹️ COIVY 网页浏览图</span>
+      <a class="compare-pill active" href="v1-smoko.html">新版 A（电玩/主机/潮玩风 · 美日公用）</a>
+      <a class="compare-pill" href="v1-smoko-jp-pink-archive.html">原版 A 存档（柔和粉 · 未来日本独立站）</a>
+      <a class="compare-pill" href="v2-youtooz.html">版本 B（Youtooz 参考）</a>
+    </div>
+    <div class="compare-right">
+      <button class="compare-pill active" data-r="us">🇺🇸 US ($99)</button>
+      <button class="compare-pill" data-r="jp">🇯🇵 JP (¥15,999)</button>
+      <button class="compare-pill active" data-v="desktop">💻 桌面</button>
+      <button class="compare-pill" data-v="mobile">📱 手机</button>
+      <a class="compare-pill" href="#gacha-play" style="border-color:#ffd449;color:#ffd449;">🎡 跳到内嵌扭蛋区</a>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="shell">
+      <div class="announce" data-i="announce">🕹️ <span>PLAYER 1 READY</span> · FREE Tracked Shipping on Every COIVY Set · 10 Capsules Included</div>
+
+      <header class="header">
+        <div class="container header-inner">
+          <a href="#" class="logo"><span class="logo-badge"><svg viewBox="0 0 28 28" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="22" height="22" rx="7" fill="#ffffff" stroke="#161922" stroke-width="2.2"/><path d="M6.5 14.5V10.5C6.5 8 8.8 6.5 14 6.5C19.2 6.5 21.5 8 21.5 10.5V14.5H6.5Z" fill="#e7f0ff" stroke="#161922" stroke-width="1.8"/><circle cx="11.5" cy="11.2" r="2.1" fill="#f59e0b"/><circle cx="16.8" cy="11.2" r="2.1" fill="#2563eb"/><rect x="8.5" y="18" width="6.5" height="3" rx="1.5" fill="#161922"/><circle cx="18.8" cy="19.5" r="1.6" fill="#ff4d3d"/></svg></span>COIVY</a>
+          <nav class="nav-links">
+            <a href="#buy" data-i="nav1">Shop Set</a>
+            <a href="#vibe" data-i="nav2">Index 01–03</a>
+            <a href="#buy" data-i="nav3">Loadout</a>
+          </nav>
+          <div class="header-right">
+            <button class="pill-btn" id="miniRegion">🇺🇸 USD</button>
+            <button class="cart-pill" id="cartBtn">🎒 <span id="cartCnt">0</span></button>
+          </div>
+        </div>
+      </header>
+
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <div class="arcade-tag">
+              <span class="tag-dots"><span class="td td-b"></span><span class="td td-y"></span><span class="td td-r"></span></span>
+              <span data-i="eyebrow">INDEX 01–03 // ARCADE &amp; CON-READY GEAR</span>
+            </div>
+            <h1 class="hero-title" data-i="h1">Carry Your <span>Loot.</span><br />Wear the Arcade.</h1>
+            <p class="hero-desc" data-i="hdesc">
+              Inspired by classic Japanese capsule machines and retro handheld consoles. Built with a panoramic clear dome, 10 translucent capsules included, and everyday space for your handheld console, card decks, and collectibles.
+            </p>
+            <div class="cta-row">
+              <a href="#buy" class="btn-primary" data-i="cta1">Press Start · $99</a>
+              <a href="#vibe" class="btn-soft" data-i="cta2">Inspect Loadout 🕹️</a>
+            </div>
+            <div class="hero-perks">
+              <span class="perk-bubble pb-mint" data-i="p1">🚚 Free Tracked Shipping</span>
+              <span class="perk-bubble pb-blue" data-i="p2">🫧 10 Capsules Included</span>
+              <span class="perk-bubble pb-yellow" data-i="p3">🎮 Fits Handhelds &amp; Decks</span>
+            </div>
+          </div>
+          <div class="media-bubble">
+            <div class="media-frame">
+              <video src="assets/product.mov" autoplay muted loop playsinline></video>
+            </div>
+            <div class="sticker st-1" data-i="st1">START // +10 CAPSULES</div>
+            <div class="sticker st-2" data-i="st2">FREE TRACKED SHIPPING</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="strip-section" id="vibe">
+        <div class="container">
+          <div class="sec-head">
+            <span class="sec-kicker">COLLECTION INDEX // 01 · 02 · 03</span>
+            <h2 data-i="s1t">Built for Gamers, Comic Fans &amp; Collectors</h2>
+            <p data-i="s1d">From comic cons and card shows to weekend arcade runs—display your favorites safely.</p>
+          </div>
+          <div class="three-grid">
+            <div class="index-card ic-blue">
+              <div class="ic-top">
+                <span class="ic-num">INDEX 01</span>
+                <span class="ic-icon">🫧</span>
+              </div>
+              <h3 data-i="c1t">10 Translucent Capsules Included</h3>
+              <p data-i="c1d">Load up mini vinyl figures, enamel pins, tabletop dice, or tiny collectibles right out of the box—zero pinholes or scuffs.</p>
+            </div>
+            <div class="index-card ic-yellow">
+              <div class="ic-top">
+                <span class="ic-num">INDEX 02</span>
+                <span class="ic-icon">🕹️</span>
+              </div>
+              <h3 data-i="c2t">Retro Console Control Panel</h3>
+              <p data-i="c2d">Features tactile Collection Index 01/02/03 badges, turn-dial front graphic, START / POWER icons, and woven CARE patch.</p>
+            </div>
+            <div class="index-card ic-red">
+              <div class="ic-top">
+                <span class="ic-num">INDEX 03</span>
+                <span class="ic-icon">🎮</span>
+              </div>
+              <h3 data-i="c3t">Con, Card-Show &amp; Daily Ready</h3>
+              <p data-i="c3d">Structured main compartment fits your handheld console, card cases, power bank, and cables, plus a quick-grab chute pocket.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Inline Interactive COIVY Gacha Toy Section -->
+      <section class="gacha-section" id="gacha-play">
+        <div class="container">
+          <div class="gacha-inline-card">
+            <div class="gacha-inline-grid">
+              <div>
+                <div class="gm-machine gm-machine-lg">
+                  <div class="gm-dome" id="inDome">
+                    <span class="gm-cap gc1"></span>
+                    <span class="gm-cap gc2"></span>
+                    <span class="gm-cap gc3"></span>
+                    <span class="gm-cap gc4"></span>
+                    <span class="gm-cap gc5"></span>
+                    <span class="gm-cap gc6"></span>
+                  </div>
+                  <div class="gm-panel">
+                    <div class="gm-left">
+                      <div class="gm-index-dots">
+                        <span style="background:#2563eb;"></span>
+                        <span style="background:#f59e0b;"></span>
+                        <span style="background:#ff4d3d;"></span>
+                      </div>
+                      <div class="gm-chute">
+                        <div class="gm-dropped hidden" id="inDropped"></div>
+                      </div>
+                    </div>
+                    <button type="button" class="gm-dial-btn" id="inDialBtn" title="Turn Dial">
+                      <span class="gm-dial-bar"></span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="gacha-inline-copy">
+                <!-- Inline Step 1 -->
+                <div id="inStep1">
+                  <span class="gm-kicker" data-i="gm_k1">COIVY CAPSULE DROP // 1 FREE TURN</span>
+                  <h2 data-i="gm_t1">Turn the Gacha for a Mystery Coupon!</h2>
+                  <p data-i="gm_d1">Click the dial on the left to drop a capsule and unlock up to 15% OFF your COIVY set—no popup, just play right here.</p>
+                  <div class="gm-inline-actions">
+                    <button type="button" class="btn-primary" id="inSpinBtn" data-i="gm_btn1">🕹️ Turn the Dial</button>
+                  </div>
+                </div>
+
+                <!-- Inline Step 2 -->
+                <div id="inStep2" class="hidden">
+                  <div class="gm-prize-banner">
+                    <strong id="inPrizeTitle">🎉 10% OFF</strong>
+                    <span data-i="gm_won_sub">You pulled a lucky capsule! Enter your email to unlock your code.</span>
+                  </div>
+                  <form class="gm-inline-form" id="inEmailForm">
+                    <input type="email" id="inEmailInput" required placeholder="Enter your email address..." />
+                    <button type="submit" class="btn-primary" data-i="gm_btn2">Unlock My Coupon</button>
+                  </form>
+                </div>
+
+                <!-- Inline Step 3 -->
+                <div id="inStep3" class="hidden">
+                  <span class="gm-kicker" data-i="gm_k3">CODE UNLOCKED · FIRST ORDER</span>
+                  <h2 data-i="gm_t3">Your Coupon is Ready!</h2>
+                  <p data-i="gm_d3">Copy your code below and apply it at checkout right underneath.</p>
+                  <div class="gm-code-box" style="max-width:380px;">
+                    <code id="inCodeText">COIVY10</code>
+                    <button type="button" class="gm-copy-btn" id="inCopyBtn" data-i="gm_copy">Copy Code</button>
+                  </div>
+                  <div style="margin-top:12px;">
+                    <button type="button" class="gm-replay-btn" id="inReplayBtn">↻ Replay Demo</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="pdp-section" id="buy">
+        <div class="container">
+          <div class="pdp-shell">
+            <div class="pdp-grid">
+              <div class="pdp-visual">
+                <video src="assets/product.mov" autoplay muted loop playsinline></video>
+              </div>
+              <div>
+                <div class="badge-row">
+                  <span class="soft-badge sb-blue" data-i="b1">UNIT #001 · COIVY-GB-10CAP</span>
+                  <span class="soft-badge sb-mint" data-i="b2">FREE TRACKED SHIPPING</span>
+                </div>
+                <h2 class="pdp-title" data-i="pt">COIVY Gachapon Display Bag Set (Bag + 10 Capsules)</h2>
+                <div class="pdp-price">
+                  <span id="priceText">$99.00</span>
+                  <small data-i="psub">USD · Free Tracked Shipping Included</small>
+                </div>
+
+                <div class="set-box">
+                  <div class="set-box-title" data-i="incTitle">📦 PLAYER LOADOUT // WHAT'S IN THE BOX</div>
+                  <div class="capsule-grid">
+                    <div class="set-item"><span>🎒</span><span data-i="inc1">1× COIVY Display Bag</span></div>
+                    <div class="set-item"><span>🫧</span><span data-i="inc2">10× Empty Capsules</span></div>
+                    <div class="set-item"><span>🔗</span><span data-i="inc3">Adjustable Strap</span></div>
+                    <div class="set-item"><span>🚚</span><span data-i="inc4">Free Tracked Delivery</span></div>
+                  </div>
+                </div>
+
+                <button class="btn-primary btn-full" id="atcBtn" data-i="atc">Add to Loadout · $99.00</button>
+
+                <div class="pay-row">
+                  <span class="pay-chip">Shop Pay</span>
+                  <span class="pay-chip">Apple Pay</span>
+                  <span class="pay-chip">Google Pay</span>
+                  <span class="pay-chip">Visa</span>
+                  <span class="pay-chip">Mastercard</span>
+                  <span class="pay-chip">AMEX</span>
+                </div>
+                <p class="prop-note" data-i="note">*Collectible figures &amp; props not included. Ships with 1× COIVY display bag + 10 empty capsules.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <div class="container">
+          <div class="logo" style="justify-content:center;"><span class="logo-badge"><svg viewBox="0 0 28 28" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="22" height="22" rx="7" fill="#ffffff" stroke="#161922" stroke-width="2.2"/><path d="M6.5 14.5V10.5C6.5 8 8.8 6.5 14 6.5C19.2 6.5 21.5 8 21.5 10.5V14.5H6.5Z" fill="#e7f0ff" stroke="#161922" stroke-width="1.8"/><circle cx="11.5" cy="11.2" r="2.1" fill="#f59e0b"/><circle cx="16.8" cy="11.2" r="2.1" fill="#2563eb"/><rect x="8.5" y="18" width="6.5" height="3" rx="1.5" fill="#161922"/><circle cx="18.8" cy="19.5" r="1.6" fill="#ff4d3d"/></svg></span>COIVY</div>
+          <p data-i="foot">© 2026 COIVY · coivylab.com · Arcade &amp; Collector Edition (US &amp; JP)</p>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="toast hidden" id="toast"></div>
+
+  <!-- Floating Mini Gacha Trigger -->
+  <button class="gacha-fab" id="gachaFab" aria-label="Play Gacha for Coupon">
+    <span class="gacha-fab-dot"></span>
+    <span data-i="fab">🕹️ Spin for a Coupon</span>
+  </button>
+
+  <!-- COIVY Interactive Gacha Machine Email Capture Modal -->
+  <div class="gacha-backdrop hidden" id="gachaBackdrop">
+    <div class="gacha-modal" role="dialog" aria-modal="true" aria-label="COIVY Gacha Coupon Machine">
+      <button class="gacha-close" id="gachaClose" aria-label="Close">✕</button>
+
+      <div class="gm-machine">
+        <div class="gm-dome" id="gmDome">
+          <span class="gm-cap gc1"></span>
+          <span class="gm-cap gc2"></span>
+          <span class="gm-cap gc3"></span>
+          <span class="gm-cap gc4"></span>
+          <span class="gm-cap gc5"></span>
+          <span class="gm-cap gc6"></span>
+        </div>
+        <div class="gm-panel">
+          <div class="gm-left">
+            <div class="gm-index-dots">
+              <span style="background:#2563eb;"></span>
+              <span style="background:#f59e0b;"></span>
+              <span style="background:#ff4d3d;"></span>
+            </div>
+            <div class="gm-chute">
+              <div class="gm-dropped hidden" id="gmDropped"></div>
+            </div>
+          </div>
+          <button type="button" class="gm-dial-btn" id="gmDialBtn" title="Turn Dial">
+            <span class="gm-dial-bar"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 1: Ready to Spin -->
+      <div id="gmStep1">
+        <span class="gm-kicker" data-i="gm_k1">COIVY CAPSULE DROP // 1 FREE TURN</span>
+        <h3 data-i="gm_t1">Turn the Gacha for a Mystery Coupon!</h3>
+        <p data-i="gm_d1">Click the dial below to drop a capsule and unlock up to 15% OFF your COIVY set.</p>
+        <button type="button" class="btn-primary btn-full" id="gmSpinBtn" data-i="gm_btn1">🕹️ Turn the Dial</button>
+        <button type="button" class="gm-skip" id="gmSkip1" data-i="gm_skip">No thanks, maybe later</button>
+      </div>
+
+      <!-- Step 2: Won Capsule -> Enter Email -->
+      <div id="gmStep2" class="hidden">
+        <div class="gm-prize-banner">
+          <strong id="gmPrizeTitle">🎉 10% OFF</strong>
+          <span data-i="gm_won_sub">You pulled a lucky capsule! Enter your email to unlock your code.</span>
+        </div>
+        <form class="gm-form" id="gmEmailForm">
+          <input type="email" id="gmEmailInput" required placeholder="Enter your email address..." />
+          <button type="submit" class="btn-primary btn-full" data-i="gm_btn2">Unlock My Coupon</button>
+        </form>
+      </div>
+
+      <!-- Step 3: Code Unlocked -->
+      <div id="gmStep3" class="hidden">
+        <span class="gm-kicker" data-i="gm_k3">CODE UNLOCKED · APPLIED TO FIRST ORDER</span>
+        <h3 data-i="gm_t3">Your Coupon is Ready!</h3>
+        <p data-i="gm_d3">Copy your code below and paste it at checkout (we also sent a copy to your inbox).</p>
+        <div class="gm-code-box">
+          <code id="gmCodeText">COIVY10</code>
+          <button type="button" class="gm-copy-btn" id="gmCopyBtn" data-i="gm_copy">Copy Code</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DICT = {
+      us: {
+        mini: '🇺🇸 USD', price: '$99.00',
+        announce: '🕹️ <span>PLAYER 1 READY</span> · FREE Tracked Shipping on Every COIVY Set · 10 Capsules Included',
+        nav1: 'Shop Set', nav2: 'Index 01–03', nav3: 'Loadout',
+        eyebrow: 'INDEX 01–03 // ARCADE & CON-READY GEAR',
+        h1: 'Carry Your <span>Loot.</span><br />Wear the Arcade.',
+        hdesc: 'Inspired by classic Japanese capsule machines and retro handheld consoles. Built with a panoramic clear dome, 10 translucent capsules included, and everyday space for your handheld console, card decks, and collectibles.',
+        cta1: 'Press Start · $99', cta2: 'Inspect Loadout 🕹️',
+        p1: '🚚 Free Tracked Shipping', p2: '🫧 10 Capsules Included', p3: '🎮 Fits Handhelds & Decks',
+        st1: 'START // +10 CAPSULES', st2: 'FREE TRACKED SHIPPING',
+        s1t: 'Built for Gamers, Comic Fans & Collectors',
+        s1d: 'From comic cons and card shows to weekend arcade runs—display your favorites safely.',
+        c1t: '10 Translucent Capsules Included', c1d: 'Load up mini vinyl figures, enamel pins, tabletop dice, or tiny collectibles right out of the box—zero pinholes or scuffs.',
+        c2t: 'Retro Console Control Panel', c2d: 'Features tactile Collection Index 01/02/03 badges, turn-dial front graphic, START / POWER icons, and woven CARE patch.',
+        c3t: 'Con, Card-Show & Daily Ready', c3d: 'Structured main compartment fits your handheld console, card cases, power bank, and cables, plus a quick-grab chute pocket.',
+        b1: 'UNIT #001 · COIVY-GB-10CAP', b2: 'FREE TRACKED SHIPPING',
+        pt: 'COIVY Gachapon Display Bag Set (Bag + 10 Capsules)',
+        psub: 'USD · Free Tracked Shipping Included',
+        incTitle: "📦 PLAYER LOADOUT // WHAT'S IN THE BOX",
+        inc1: '1× COIVY Display Bag', inc2: '10× Empty Capsules', inc3: 'Adjustable Strap', inc4: 'Free Tracked Delivery',
+        atc: 'Add to Loadout · $99.00',
+        note: '*Collectible figures & props not included. Ships with 1× COIVY display bag + 10 empty capsules.',
+        foot: '© 2026 COIVY · coivylab.com · Arcade & Collector Edition (US & JP)',
+        fab: '🕹️ Spin for a Coupon',
+        gm_k1: 'COIVY CAPSULE DROP // 1 FREE TURN',
+        gm_t1: 'Turn the Gacha for a Mystery Coupon!',
+        gm_d1: 'Click the dial below to drop a capsule and unlock up to 15% OFF your COIVY set.',
+        gm_btn1: '🕹️ Turn the Dial',
+        gm_skip: 'No thanks, maybe later',
+        gm_won_sub: 'You pulled a lucky capsule! Enter your email to unlock your code.',
+        gm_btn2: 'Unlock My Coupon',
+        gm_k3: 'CODE UNLOCKED · FIRST ORDER',
+        gm_t3: 'Your Coupon is Ready!',
+        gm_d3: 'Copy your code below and apply it at checkout.',
+        gm_copy: 'Copy Code',
+        gm_ph: 'Enter your email address...'
+      },
+      jp: {
+        mini: '🇯🇵 JPY', price: '¥15,999',
+        announce: '🕹️ <span>全品・追跡付き送料無料</span>｜パステル空カプセル10個が最初からセットに',
+        nav1: '商品を見る', nav2: '仕様 01–03', nav3: 'セット内容',
+        eyebrow: 'INDEX 01–03 // ゲーム＆ガチャ活ギア',
+        h1: '好きを詰めて歩く、<br /><span>背負えるカプセルマシン。</span>',
+        hdesc: 'レトロゲーム機とカプセルトイ自販機から着想を得たディスプレイリュック。空カプセル10個が付属し、お気に入りのミニフィギュアや携帯ゲーム機、カードケースまでスマートに持ち歩けます。',
+        cta1: 'セットを見る · ¥15,999', cta2: 'セット内容を見る 🕹️',
+        p1: '🚚 全国送料無料（追跡付き）', p2: '🫧 空カプセル10個付属', p3: '🎮 イベント・日常使い両対応',
+        st1: 'START // 空カプセル10個付き', st2: '全国送料無料（税込）',
+        s1t: 'ゲーム・ホビー好きのための本格仕様', s1d: 'イベントやカードショップ、週末のお出かけでも大切なコレクションを安全に展示。',
+        c1t: '半透明の空カプセル10個付属', c1d: '届いたその日からカスタム開始！ミニフィギュアやピンズ、キーホルダーを傷つけず飾れます。',
+        c2t: 'レトロ機風のこだわりパネル', c2d: '01/02/03インデックス、ダイヤル、START/POWER、CAREタグまで細部を再現。',
+        c3t: '携帯機や小物も入る実用設計', c3d: 'しっかり自立するメイン収納に加え、ICカードやイヤホン用の取り出し口風ポケット付き。',
+        b1: 'UNIT #001 · COIVY-GB-10CAP', b2: '全国送料無料（税込）',
+        pt: 'COIVY ガチャカプセル・ディスプレイリュックセット（本体＋空カプセル10個）',
+        psub: '税込・追跡付き送料無料',
+        incTitle: '📦 お届けセット内容（SKU: COIVY-GB-10CAP）',
+        inc1: 'COIVY リュック本体 × 1', inc2: '空カプセル × 10個', inc3: '調整可能ストラップ', inc4: '追跡付き送料無料',
+        atc: 'カートに入れる · ¥15,999（税込）',
+        note: '※写真内の小物・フィギュア等は収納イメージです。本体1点＋空カプセル10個のみ付属します。',
+        foot: '© 2026 COIVY · coivylab.com/ja · 特定商取引法に基づく表記',
+        fab: '🕹️ ガチャで割引GET',
+        gm_k1: 'COIVY 初回限定 // 無料ガチャ1回',
+        gm_t1: 'ガチャを回して割引クーポンGET！',
+        gm_d1: 'ダイヤルを回してカプセルを出すと、最大15%OFFクーポンが当たります。',
+        gm_btn1: '🕹️ ガチャを回す',
+        gm_skip: '今回はスキップする',
+        gm_won_sub: 'カプセルが出ました！メールアドレスを入力してコードを受け取ろう。',
+        gm_btn2: 'クーポンを受け取る',
+        gm_k3: 'クーポン獲得完了',
+        gm_t3: 'クーポンコードが届きました！',
+        gm_d3: '下のコードをコピーして決済画面でご入力ください。',
+        gm_copy: 'コピーする',
+        gm_ph: 'メールアドレスを入力...'
+      }
+    };
+    let region = 'us', cnt = 0;
+    function applyRegion(r) {
+      region = r;
+      document.documentElement.dataset.region = r;
+      const d = DICT[r];
+      document.querySelectorAll('[data-r]').forEach(b => b.classList.toggle('active', b.dataset.r === r));
+      document.getElementById('miniRegion').textContent = d.mini;
+      document.getElementById('priceText').textContent = d.price;
+      document.querySelectorAll('[data-i]').forEach(el => {
+        const k = el.dataset.i;
+        if (k === 'h1' || k === 'announce') el.innerHTML = d[k]; else el.textContent = d[k];
+      });
+      const emailIn = document.getElementById('gmEmailInput');
+      if (emailIn && d.gm_ph) emailIn.placeholder = d.gm_ph;
+      const inEmailIn = document.getElementById('inEmailInput');
+      if (inEmailIn && d.gm_ph) inEmailIn.placeholder = d.gm_ph;
+    }
+    document.querySelectorAll('[data-r]').forEach(b => b.addEventListener('click', () => applyRegion(b.dataset.r)));
+    document.getElementById('miniRegion').addEventListener('click', () => applyRegion(region === 'us' ? 'jp' : 'us'));
+    document.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('active', x === b));
+      document.getElementById('stage').classList.toggle('mobile', b.dataset.v === 'mobile');
+    }));
+    document.getElementById('atcBtn').addEventListener('click', () => {
+      cnt++; document.getElementById('cartCnt').textContent = cnt;
+      const t = document.getElementById('toast');
+      t.textContent = region === 'jp' ? '🕹️ カートに追加しました（¥15,999 税込）' : '🕹️ Added COIVY Set ($99.00) to Loadout!';
+      t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 2000);
+    });
+    applyRegion('us');
+
+    // ===== Gacha Email Capture Widget Logic =====
+    const gachaBackdrop = document.getElementById('gachaBackdrop');
+    const gmDome = document.getElementById('gmDome');
+    const gmDialBtn = document.getElementById('gmDialBtn');
+    const gmDropped = document.getElementById('gmDropped');
+    const gmStep1 = document.getElementById('gmStep1');
+    const gmStep2 = document.getElementById('gmStep2');
+    const gmStep3 = document.getElementById('gmStep3');
+    let gmSpinning = false;
+    let currentPrize = { labelUS: '🎉 10% OFF', labelJP: '🎉 10%OFF クーポン', code: 'COIVY10' };
+
+    function pickWeightedPrize() {
+      const r = Math.random();
+      if (r < 0.05) return { labelUS: '🏆 JACKPOT! 15% OFF', labelJP: '🏆 大当たり！15%OFF', code: 'COIVY15' };
+      if (r < 0.30) return { labelUS: '✨ $5 OFF', labelJP: '✨ ¥800 OFF', code: 'COIVY5' };
+      return { labelUS: '🎉 10% OFF', labelJP: '🎉 10%OFF クーポン', code: 'COIVY10' };
+    }
+
+    function openGacha() {
+      gachaBackdrop.classList.remove('hidden');
+      sessionStorage.setItem('coivy_gacha_seen', '1');
+    }
+    function closeGacha() {
+      gachaBackdrop.classList.add('hidden');
+    }
+    function triggerSpin() {
+      if (gmSpinning || !gmStep1 || gmStep1.classList.contains('hidden')) return;
+      gmSpinning = true;
+      currentPrize = pickWeightedPrize();
+      gmDialBtn.classList.add('turning');
+      gmDome.classList.add('shaking');
+      document.getElementById('gmSpinBtn').disabled = true;
+
+      setTimeout(() => {
+        gmDome.classList.remove('shaking');
+        gmDropped.classList.remove('hidden');
+      }, 950);
+
+      setTimeout(() => {
+        document.getElementById('gmPrizeTitle').textContent = region === 'jp' ? currentPrize.labelJP : currentPrize.labelUS;
+        document.getElementById('gmCodeText').textContent = currentPrize.code;
+        gmStep1.classList.add('hidden');
+        gmStep2.classList.remove('hidden');
+        gmSpinning = false;
+      }, 1500);
+    }
+
+    // Floating button smoothly scrolls to the inline Gacha Playground section (zero intrusive popup!)
+    document.getElementById('gachaFab').addEventListener('click', () => {
+      document.getElementById('gacha-play').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    // Inline Gacha Machine Logic
+    const inDome = document.getElementById('inDome');
+    const inDialBtn = document.getElementById('inDialBtn');
+    const inDropped = document.getElementById('inDropped');
+    const inStep1 = document.getElementById('inStep1');
+    const inStep2 = document.getElementById('inStep2');
+    const inStep3 = document.getElementById('inStep3');
+    let inSpinning = false;
+    let inPrize = { labelUS: '🎉 10% OFF', labelJP: '🎉 10%OFF クーポン', code: 'COIVY10' };
+
+    function triggerInlineSpin() {
+      if (inSpinning || inStep1.classList.contains('hidden')) return;
+      inSpinning = true;
+      inPrize = pickWeightedPrize();
+      inDialBtn.classList.add('turning');
+      inDome.classList.add('shaking');
+      document.getElementById('inSpinBtn').disabled = true;
+
+      setTimeout(() => {
+        inDome.classList.remove('shaking');
+        inDropped.classList.remove('hidden');
+      }, 950);
+
+      setTimeout(() => {
+        document.getElementById('inPrizeTitle').textContent = region === 'jp' ? inPrize.labelJP : inPrize.labelUS;
+        document.getElementById('inCodeText').textContent = inPrize.code;
+        inStep1.classList.add('hidden');
+        inStep2.classList.remove('hidden');
+        inSpinning = false;
+      }, 1500);
+    }
+
+    document.getElementById('inSpinBtn').addEventListener('click', triggerInlineSpin);
+    inDialBtn.addEventListener('click', triggerInlineSpin);
+
+    document.getElementById('inEmailForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      inStep2.classList.add('hidden');
+      inStep3.classList.remove('hidden');
+    });
+
+    document.getElementById('inCopyBtn').addEventListener('click', () => {
+      navigator.clipboard?.writeText(inPrize.code);
+      const t = document.getElementById('toast');
+      t.textContent = region === 'jp'
+        ? `🎉 クーポン ${inPrize.code} をコピーしました！`
+        : `🎉 Coupon ${inPrize.code} copied!`;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2200);
+    });
+
+    document.getElementById('inReplayBtn').addEventListener('click', () => {
+      inDialBtn.classList.remove('turning');
+      inDropped.classList.add('hidden');
+      document.getElementById('inSpinBtn').disabled = false;
+      document.getElementById('inEmailInput').value = '';
+      inStep3.classList.add('hidden');
+      inStep2.classList.add('hidden');
+      inStep1.classList.remove('hidden');
+    });
+
+    document.getElementById('gachaClose').addEventListener('click', closeGacha);
+    document.getElementById('gmSkip1').addEventListener('click', closeGacha);
+    gachaBackdrop.addEventListener('click', (e) => { if (e.target === gachaBackdrop) closeGacha(); });
+    document.getElementById('gmSpinBtn').addEventListener('click', triggerSpin);
+    gmDialBtn.addEventListener('click', triggerSpin);
+
+    document.getElementById('gmEmailForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      gmStep2.classList.add('hidden');
+      gmStep3.classList.remove('hidden');
+    });
+
+    document.getElementById('gmCopyBtn').addEventListener('click', () => {
+      navigator.clipboard?.writeText(currentPrize.code);
+      const t = document.getElementById('toast');
+      t.textContent = region === 'jp'
+        ? `🎉 クーポン ${currentPrize.code} をコピーしました！`
+        : `🎉 Coupon ${currentPrize.code} copied!`;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2200);
+    });
+  </script>
+</body>
+</html>

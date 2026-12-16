@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en" data-region="us">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COIVY // GENESIS 01 — Singularity to Capsule</title>
+  <meta name="description" content="COIVY Genesis 01: Cosmic implosion, anime impact frame, prismatic big bang & zero-gravity macaron capsule orbit." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@300;500;700;900&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      --cosmos: #05070c;
+      --studio: #f6f7fa;
+      --ink: #0c111d;
+      --muted: #667085;
+      --line: rgba(12, 17, 29, 0.11);
+      --accent: #205cf0;
+      --pink: #f2aec4;
+      --sky: #9ecce6;
+      --mint: #96de9b;
+      --lemon: #e4df57;
+      --taro: #b98ed9;
+      --ambient-glow: rgba(158, 204, 230, 0.24);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', 'Noto Sans JP', -apple-system, sans-serif;
+      background: var(--cosmos);
+      color: #fff;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    body.studio-mode {
+      background: var(--studio);
+      color: var(--ink);
+    }
+    body.locked { overflow: hidden; height: 100vh; }
+    .hidden { display: none !important; }
+
+    /* ===== FULL-VIEWPORT WEBGL UNIVERSE + 3D CAPSULE ORBIT ===== */
+    #glCanvas {
+      position: fixed; inset: 0; width: 100vw; height: 100vh;
+      pointer-events: none; z-index: 5; display: block;
+    }
+
+    /* ===== ANIME HIGH-CONTRAST B&W IMPACT FRAME CANVAS ===== */
+    #impactCanvas {
+      position: fixed; inset: 0; width: 100vw; height: 100vh;
+      pointer-events: none; z-index: 200; opacity: 0;
+    }
+
+    /* ===== CHROMATIC SHOCKWAVE RING ===== */
+    .shockwave {
+      position: fixed; left: 50%; top: 50%; width: 40px; height: 40px;
+      transform: translate(-50%, -50%) scale(0); border-radius: 50%;
+      pointer-events: none; z-index: 190; opacity: 0;
+      border: 14px solid #fff;
+      box-shadow:
+        0 0 60px 18px rgba(158, 204, 230, 0.9),
+        0 0 120px 36px rgba(242, 174, 196, 0.7),
+        inset 0 0 50px rgba(255, 255, 255, 0.95);
+    }
+    .shockwave.boom {
+      animation: shockBoom 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes shockBoom {
+      0%   { transform: translate(-50%, -50%) scale(0.2); opacity: 1; border-width: 24px; }
+      35%  { opacity: 0.95; }
+      100% { transform: translate(-50%, -50%) scale(68); opacity: 0; border-width: 2px; }
+    }
+
+    /* ===== ACT I: COSMIC SINGULARITY INTRO OVERLAY ===== */
+    .cosmos-ui {
+      position: fixed; inset: 0; z-index: 60;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 24px;
+      transition: opacity 0.45s ease, visibility 0.45s;
+    }
+    .cosmos-ui.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .eva-vert {
+      position: fixed; top: 50%; transform: translateY(-50%);
+      writing-mode: vertical-rl; font-family: 'Noto Sans JP', monospace;
+      font-size: 11px; letter-spacing: 0.45em; color: rgba(255,255,255,0.42);
+      pointer-events: none; user-select: none;
+    }
+    .eva-vert.l { left: 26px; }
+    .eva-vert.r { right: 26px; }
+
+    .cosmos-kicker {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.34em;
+      color: rgba(255,255,255,0.68); margin-bottom: 18px; text-transform: uppercase;
+    }
+    .cosmos-title {
+      font-family: 'Syne', 'Noto Sans JP', sans-serif;
+      font-size: clamp(36px, 6.2vw, 82px); font-weight: 800; line-height: 0.96;
+      letter-spacing: -0.03em; margin-bottom: 18px;
+      background: linear-gradient(135deg, #ffffff 10%, #cde8f7 48%, #fcd4e1 85%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .cosmos-sub {
+      font-size: 14px; color: rgba(255,255,255,0.62); max-width: 440px;
+      margin-bottom: 42px; font-weight: 300; letter-spacing: 0.03em;
+    }
+
+    /* Hold-to-Collapse Singularity Trigger Orb */
+    .singularity-btn {
+      position: relative; width: 148px; height: 148px; border-radius: 50%;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.28);
+      color: #fff; cursor: pointer; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 6px;
+      backdrop-filter: blur(8px); transition: transform 0.25s cubic-bezier(0.22,1,0.36,1), border-color 0.25s;
+      user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    .singularity-btn:hover { transform: scale(1.06); border-color: #fff; }
+    .singularity-btn:active, .singularity-btn.charging { transform: scale(0.92); }
+    .singularity-btn svg.ring {
+      position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px);
+      transform: rotate(-90deg); pointer-events: none;
+    }
+    .singularity-btn svg.ring circle {
+      fill: none; stroke: #fff; stroke-width: 2; stroke-dasharray: 472; stroke-dashoffset: 472;
+      transition: stroke-dashoffset 0.05s linear;
+    }
+    .sb-jp { font-family: 'Noto Sans JP', sans-serif; font-size: 11px; letter-spacing: 0.28em; opacity: 0.72; }
+    .sb-en { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; letter-spacing: 0.16em; }
+    .cosmos-hint {
+      margin-top: 22px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+      letter-spacing: 0.22em; color: rgba(255,255,255,0.45);
+    }
+
+    /* ===== STUDIO MODE FLOATING EDITORIAL HEADER ===== */
+    .studio-header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 90;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 28px; pointer-events: none;
+      opacity: 0; transform: translateY(-14px);
+      transition: opacity 0.7s ease 0.2s, transform 0.7s ease 0.2s;
+    }
+    body.studio-mode .studio-header { opacity: 1; transform: translateY(0); }
+    .studio-header > * { pointer-events: auto; }
+
+    .brand-mark {
+      display: inline-flex; align-items: center; gap: 10px; text-decoration: none;
+      color: var(--ink); font-family: 'Syne', sans-serif; font-size: 19px; font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .brand-mark span.jp-tag {
+      font-family: 'Noto Sans JP', monospace; font-size: 10px; font-weight: 600;
+      letter-spacing: 0.18em; padding: 3px 8px; border: 1px solid var(--line);
+      border-radius: 99px; color: var(--muted); background: rgba(255,255,255,0.75);
+    }
+    .hdr-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .glass-pill {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600;
+      letter-spacing: 0.06em; padding: 8px 13px; border-radius: 999px;
+      background: rgba(255,255,255,0.78); backdrop-filter: blur(12px);
+      border: 1px solid var(--line); color: var(--ink); cursor: pointer;
+      transition: all 0.16s ease; text-decoration: none;
+    }
+    .glass-pill:hover { border-color: var(--ink); transform: translateY(-1px); }
+    .glass-pill.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    /* ===== ACT III: PURE-WHITE HAUTE COUTURE HERO STAGE ===== */
+    .studio-main {
+      position: relative; z-index: 20; opacity: 0; pointer-events: none;
+      transition: opacity 0.85s ease;
+    }
+    body.studio-mode .studio-main { opacity: 1; pointer-events: auto; }
+
+    .hero-stage {
+      min-height: 100vh; position: relative;
+      display: flex; align-items: center; justify-content: center;
+      padding: 96px 24px 72px; overflow: hidden;
+    }
+    /* Dynamic Soft Studio Rim Glow that shifts color with macaron capsules! */
+    .ambient-aura {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      width: min(820px, 94vw); height: min(820px, 94vw); border-radius: 50%;
+      background: radial-gradient(circle, var(--ambient-glow) 0%, rgba(246,247,250,0) 68%);
+      pointer-events: none; z-index: 1; transition: background 0.65s ease;
+    }
+
+    /* Editorial Background Giant Watermark */
+    .bg-editorial-type {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      font-family: 'Syne', sans-serif; font-size: clamp(92px, 19vw, 270px);
+      font-weight: 800; letter-spacing: -0.04em; line-height: 0.86;
+      color: rgba(12, 17, 29, 0.036); white-space: nowrap;
+      pointer-events: none; user-select: none; z-index: 2;
+    }
+
+    /* Studio Vertical Anime Spec Strips */
+    .studio-vert {
+      position: absolute; top: 50%; transform: translateY(-50%); z-index: 15;
+      writing-mode: vertical-rl; font-family: 'Noto Sans JP', monospace;
+      font-size: 10.5px; letter-spacing: 0.42em; color: rgba(12, 17, 29, 0.36);
+      pointer-events: none;
+    }
+    .studio-vert.l { left: 26px; }
+    .studio-vert.r { right: 26px; }
+
+    /* Center Real Cutout COIVY Bag Floating in Pure White Studio */
+    .center-showcase {
+      position: relative; z-index: 18;
+      display: flex; flex-direction: column; align-items: center;
+      max-width: 1180px; width: 100%;
+    }
+    .bag-stage-grid {
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+      gap: 36px; width: 100%;
+    }
+
+    .side-col { display: flex; flex-direction: column; gap: 18px; }
+    .side-col.right { align-items: flex-end; text-align: right; }
+
+    .spec-card {
+      background: rgba(255,255,255,0.72); backdrop-filter: blur(14px);
+      border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px;
+      max-width: 280px; cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.22,1,0.36,1), border-color 0.25s, box-shadow 0.25s;
+    }
+    .spec-card:hover {
+      transform: translateY(-4px); border-color: var(--ink);
+      box-shadow: 0 18px 40px rgba(12, 17, 29, 0.08);
+    }
+    .sc-top {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 6px;
+      font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700;
+      letter-spacing: 0.14em; color: var(--muted);
+    }
+    .side-col.right .sc-top { justify-content: flex-end; }
+    .sc-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .spec-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 4px; letter-spacing: -0.01em; }
+    .spec-card p { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+
+    /* Real Cutout Backpack Container */
+    .bag-pedestal {
+      position: relative; width: min(370px, 68vw); perspective: 1100px;
+    }
+    .bag-levitate {
+      position: relative; width: 100%;
+      transform-style: preserve-3d; transition: transform 0.16s ease-out;
+      animation: floatBag 5.6s ease-in-out infinite;
+    }
+    @keyframes floatBag {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-12px); }
+    }
+    .bag-levitate.energize { animation: bagEnergize 0.55s ease !important; }
+    @keyframes bagEnergize {
+      0%,100% { transform: scale(1) rotate(0); }
+      20% { transform: scale(1.03) rotate(-4deg); }
+      45% { transform: scale(0.98) rotate(4deg); }
+      70% { transform: scale(1.04) rotate(-2deg); }
+    }
+    .real-bag-img {
+      width: 100%; height: auto; display: block;
+      filter: drop-shadow(0 36px 42px rgba(12, 22, 46, 0.18));
+      user-select: none; -webkit-user-drag: none;
+    }
+
+    /* Clickable Singularity Dial right over the Real White Dial! */
+    .dial-trigger {
+      position: absolute; left: 60.5%; top: 73.5%; transform: translate(-50%, -50%);
+      width: 25%; aspect-ratio: 1; border-radius: 50%; z-index: 12; cursor: pointer;
+      background: rgba(32, 92, 240, 0.06); border: 1.5px solid rgba(12, 17, 29, 0.26);
+      transition: all 0.2s ease;
+    }
+    .dial-trigger:hover {
+      background: rgba(32, 92, 240, 0.16); border-color: var(--accent);
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+    .dial-ring {
+      position: absolute; inset: -7px; border-radius: 50%; pointer-events: none;
+      border: 1.5px solid var(--accent); opacity: 0.6;
+      animation: dialWave 1.9s infinite;
+    }
+    @keyframes dialWave {
+      0% { transform: scale(0.92); opacity: 0.7; }
+      75% { transform: scale(1.38); opacity: 0; }
+      100% { transform: scale(0.92); opacity: 0; }
+    }
+    .dial-tip {
+      position: absolute; top: -32px; left: 50%; transform: translateX(-50%);
+      background: var(--ink); color: #fff; font-family: 'JetBrains Mono', monospace;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.1em; padding: 4px 10px;
+      border-radius: 99px; white-space: nowrap; box-shadow: 0 8px 20px rgba(0,0,0,0.16);
+    }
+
+    /* Bottom Hero Editorial Bar */
+    .hero-bottom-bar {
+      margin-top: 28px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+    }
+    .hero-headline {
+      font-family: 'Syne', 'Noto Sans JP', sans-serif;
+      font-size: clamp(22px, 3vw, 34px); font-weight: 800; letter-spacing: -0.02em;
+    }
+    .hero-cta-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .btn-obsidian {
+      background: var(--ink); color: #fff; border: 1px solid var(--ink);
+      padding: 14px 28px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      letter-spacing: 0.04em; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 9px;
+      transition: transform 0.16s, box-shadow 0.16s, background 0.16s;
+    }
+    .btn-obsidian:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(12,17,29,0.2); background: var(--accent); border-color: var(--accent); }
+    .btn-ghost {
+      background: rgba(255,255,255,0.82); color: var(--ink); border: 1px solid var(--line);
+      padding: 14px 24px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      cursor: pointer; text-decoration: none; backdrop-filter: blur(10px);
+      transition: all 0.16s;
+    }
+    .btn-ghost:hover { border-color: var(--ink); transform: translateY(-2px); }
+
+    /* ===== ACT V: GINZA EDITORIAL DROP #001 SHOWCASE ===== */
+    .drop-section {
+      position: relative; z-index: 25;
+      background: #ffffff; border-top: 1px solid var(--line);
+      padding: 96px 24px 110px;
+    }
+    .drop-wrap { max-width: 1120px; margin: 0 auto; }
+    .drop-head {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 24px; margin-bottom: 40px; flex-wrap: wrap;
+    }
+    .drop-kicker {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.22em;
+      color: var(--accent); font-weight: 700; display: block; margin-bottom: 10px;
+    }
+    .drop-head h2 {
+      font-family: 'Syne', 'Noto Sans JP', sans-serif;
+      font-size: clamp(28px, 3.6vw, 44px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.08;
+    }
+    .drop-price-block { text-align: right; }
+    .drop-price { font-family: 'JetBrains Mono', monospace; font-size: 34px; font-weight: 700; }
+    .drop-ship { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .studio-sheet-frame {
+      border-radius: 26px; overflow: hidden; border: 1px solid var(--line);
+      background: #fff; box-shadow: 0 28px 70px rgba(12, 17, 29, 0.06);
+      margin-bottom: 36px;
+    }
+    .studio-sheet-frame img { width: 100%; height: auto; display: block; }
+
+    .drop-footer-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 34px;
+    }
+    .df-cell {
+      border: 1px solid var(--line); border-radius: 16px; padding: 18px;
+      background: #fafbfe;
+    }
+    .df-cell small { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 0.14em; display: block; margin-bottom: 6px; }
+    .df-cell b { font-size: 14.5px; font-weight: 700; }
+
+    /* ===== REWARD MODAL (GLASSMORPHIC EDITORIAL) ===== */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 250;
+      background: rgba(5, 7, 12, 0.56); backdrop-filter: blur(10px);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      width: 420px; max-width: 100%; border-radius: 28px;
+      background: linear-gradient(180deg, #ffffff, #f4f7fc);
+      border: 1px solid rgba(12,17,29,0.14); padding: 32px;
+      box-shadow: 0 36px 80px rgba(0,0,0,0.28); text-align: center; position: relative;
+      animation: modalPop 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes modalPop { from { transform: translateY(28px) scale(0.92); opacity: 0; } to { transform: none; opacity: 1; } }
+    .modal-close {
+      position: absolute; top: 16px; right: 16px; width: 32px; height: 32px; border-radius: 50%;
+      border: 1px solid var(--line); background: #fff; cursor: pointer; font-size: 18px; color: var(--ink);
+    }
+    .modal-badge {
+      display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+      letter-spacing: 0.16em; padding: 4px 12px; border-radius: 99px;
+      background: rgba(32, 92, 240, 0.1); color: var(--accent); font-weight: 700; margin-bottom: 12px;
+    }
+    .modal-card h3 { font-family: 'Syne', 'Noto Sans JP', sans-serif; font-size: 32px; font-weight: 800; color: var(--ink); margin-bottom: 8px; }
+    .modal-card p { font-size: 13.5px; color: var(--muted); margin-bottom: 20px; line-height: 1.5; }
+    .modal-form { display: flex; flex-direction: column; gap: 10px; }
+    .modal-form input {
+      height: 48px; border-radius: 14px; border: 1.5px solid var(--line); padding: 0 16px;
+      font-size: 14px; outline: none; background: #fff;
+    }
+    .modal-form input:focus { border-color: var(--accent); }
+    .code-reveal {
+      background: #0c111d; color: #fff; border-radius: 16px; padding: 14px 18px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; margin-bottom: 14px;
+    }
+
+    footer {
+      text-align: center; padding: 34px 24px; font-family: 'JetBrains Mono', monospace;
+      font-size: 11px; letter-spacing: 0.14em; color: var(--muted); background: #f6f7fa;
+      border-top: 1px solid var(--line);
+    }
+
+    @media (max-width: 920px) {
+      .bag-stage-grid { grid-template-columns: 1fr; text-align: center; }
+      .side-col, .side-col.right { align-items: center; text-align: center; flex-direction: row; flex-wrap: wrap; justify-content: center; }
+      .side-col.right .sc-top { justify-content: center; }
+      .bag-pedestal { margin: 8px auto; }
+      .eva-vert, .studio-vert { display: none; }
+      .drop-footer-grid { grid-template-columns: 1fr 1fr; }
+      .drop-price-block { text-align: left; }
+    }
+  </style>
+</head>
+<body class="locked">
+  <!-- LIVE THREE.JS WEBGL UNIVERSE + 3D MACARON CAPSULE ORBIT -->
+  <canvas id="glCanvas"></canvas>
+  <!-- ANIME B&W HAND-DRAWN IMPACT FRAME -->
+  <canvas id="impactCanvas"></canvas>
+  <!-- CHROMATIC SHOCKWAVE -->
+  <div class="shockwave" id="shockwave"></div>
+
+  <!-- ===== ACT I: COSMIC SINGULARITY INTRO ===== -->
+  <div class="cosmos-ui" id="cosmosUI">
+    <div class="eva-vert l">第零一型 ・ 特異点ガチャ ・ 宇宙原点</div>
+    <div class="eva-vert r">COIVY LAB // GENESIS PROTOCOL 01</div>
+
+    <div class="cosmos-kicker">COIVY LAB // GENESIS 01</div>
+    <h1 class="cosmos-title" data-i="ct">ONE CAPSULE.<br />INFINITE WORLDS.</h1>
+    <p class="cosmos-sub" data-i="cs">Collapse the cosmos into a single singularity—then unleash the wearable Japanese gachapon universe.</p>
+
+    <button type="button" class="singularity-btn" id="igniteBtn" aria-label="Trigger Singularity">
+      <svg class="ring" viewBox="0 0 160 160"><circle id="chargeCircle" cx="80" cy="80" r="75" /></svg>
+      <span class="sb-jp">特異点・開放</span>
+      <span class="sb-en" id="igniteLabel">IGNITE</span>
+    </button>
+    <div class="cosmos-hint" data-i="ch">CLICK OR HOLD TO COLLAPSE THE UNIVERSE</div>
+  </div>
+
+  <!-- ===== STUDIO FLOATING EDITORIAL HEADER ===== -->
+  <header class="studio-header">
+    <a href="#top" class="brand-mark">
+      COIVY
+      <span class="jp-tag">第零一型 · GENESIS</span>
+    </a>
+    <div class="hdr-actions">
+      <button type="button" class="glass-pill" id="replayBangBtn">↺ REPLAY BIG BANG</button>
+      <button type="button" class="glass-pill" id="soundBtn">🔊 SOUND ON</button>
+      <button type="button" class="glass-pill active" data-r="us">🇺🇸 $99</button>
+      <button type="button" class="glass-pill" data-r="jp">🇯🇵 ¥15,999</button>
+    </div>
+  </header>
+
+  <!-- ===== ACT III–V: PURE-WHITE HAUTE COUTURE STUDIO ===== -->
+  <main class="studio-main" id="top">
+    <section class="hero-stage">
+      <div class="ambient-aura" id="ambientAura"></div>
+      <div class="bg-editorial-type">GENESIS 01</div>
+      <div class="studio-vert l">第零一型 ・ 透明穹頂展示背包</div>
+      <div class="studio-vert r">COLLECTION INDEX 01 · 02 · 03</div>
+
+      <div class="center-showcase">
+        <div class="bag-stage-grid">
+          <!-- Left Spec Callouts -->
+          <div class="side-col">
+            <div class="spec-card" data-glow="rgba(158,204,230,0.34)">
+              <div class="sc-top"><span class="sc-dot" style="background:var(--sky)"></span>01 // ARCHED DOME</div>
+              <h3 data-i="s1t">Panoramic Crystal Vault</h3>
+              <p data-i="s1d">Dust-free curved PVC showcase engineered for 10 pastel capsules, vinyl figures &amp; pins—zero pinholes.</p>
+            </div>
+            <div class="spec-card" data-glow="rgba(150,222,155,0.34)">
+              <div class="sc-top"><span class="sc-dot" style="background:var(--mint)"></span>02 // SIDE DISPLAY</div>
+              <h3 data-i="s2t">Dual Clear Side Pockets</h3>
+              <p data-i="s2d">Signature blue &amp; red striped side windows frame extra charms, trading cards, or mini plushies.</p>
+            </div>
+          </div>
+
+          <!-- Center Real Cutout COIVY Backpack -->
+          <div class="bag-pedestal">
+            <div class="bag-levitate" id="bagLevitate">
+              <img class="real-bag-img" src="assets/studio/coivy-bag-cutout.png" alt="COIVY Genesis 01 Real Backpack" />
+              <button type="button" class="dial-trigger" id="dialTrigger" title="Twist the real dial!">
+                <span class="dial-ring"></span>
+                <span class="dial-tip" data-i="dtip">TWIST DIAL · WIN $15 OFF</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Spec Callouts -->
+          <div class="side-col right">
+            <div class="spec-card" data-glow="rgba(242,174,196,0.36)">
+              <div class="sc-top">03 // RATCHET DIAL<span class="sc-dot" style="background:var(--pink)"></span></div>
+              <h3 data-i="s3t">Real Mechanical Turn</h3>
+              <p data-i="s3d">Tactile white diagonal-bar dial paired with a zippered arched chute pocket for instant street play.</p>
+            </div>
+            <div class="spec-card" data-glow="rgba(185,142,217,0.34)">
+              <div class="sc-top">04 // FULL LOADOUT<span class="sc-dot" style="background:var(--taro)"></span></div>
+              <h3 data-i="s4t">10 Pastel Capsules Included</h3>
+              <p data-i="s4d">Ships with 10 half-clear macaron empty capsules &amp; wide cushioned Coivy woven-tag harness.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-bottom-bar">
+          <div class="hero-headline" data-i="hh">Wear the Singularity. Carry Your Fandom.</div>
+          <div class="hero-cta-row">
+            <button type="button" class="btn-obsidian" id="heroSpinBtn" data-i="hcta1">✦ TWIST DIAL · UNLOCK UP TO $15 OFF</button>
+            <a href="#drop001" class="btn-ghost" data-i="hcta2">EXPLORE DROP #001 · $99 ↓</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT V: GINZA EDITORIAL DROP #001 -->
+    <section class="drop-section" id="drop001">
+      <div class="drop-wrap">
+        <div class="drop-head">
+          <div>
+            <span class="drop-kicker">OFFICIAL RELEASE // SKU: COIVY-GB-10CAP</span>
+            <h2 data-i="dt">COIVY Arcade Display Bag Set</h2>
+          </div>
+          <div class="drop-price-block">
+            <div class="drop-price" id="dropPrice">$99.00</div>
+            <div class="drop-ship" data-i="dship">USD · Free Tracked Shipping (US &amp; Japan)</div>
+          </div>
+        </div>
+
+        <div class="studio-sheet-frame">
+          <img src="assets/studio/coivy-3view-studio-wide-straps.jpg" alt="COIVY 3-View Commercial Studio Sheet" />
+        </div>
+
+        <div class="drop-footer-grid">
+          <div class="df-cell"><small>01 / IN THE BOX</small><b>1× COIVY Bag + 10× Capsules</b></div>
+          <div class="df-cell"><small>02 / HARNESS</small><b>Wide Padded Straps + Chest Buckle</b></div>
+          <div class="df-cell"><small>03 / SHIPPING</small><b>$0 Free Tracked US &amp; JP</b></div>
+          <div class="df-cell"><small>04 / CHECKOUT</small><b>Shop Pay · Apple Pay · Cards</b></div>
+        </div>
+
+        <div style="text-align:center;">
+          <a href="https://coivylab.com/cart/68574025220250:1" class="btn-obsidian" style="padding:17px 42px;font-size:14px;" id="buyDirectBtn" data-i="buybtn">ORDER DROP #001 · $99.00 →</a>
+        </div>
+      </div>
+    </section>
+
+    <footer>© 2026 COIVY LAB // GENESIS 01 · COIVYLAB.COM // US $99 · JP ¥15,999</footer>
+  </main>
+
+  <!-- REWARD MODAL -->
+  <div class="modal-bg" id="rewardModal">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="closeModal">×</button>
+      <div id="mStep1">
+        <span class="modal-badge">SINGULARITY DROP UNLOCKED</span>
+        <h3 id="mPrize">$10 OFF</h3>
+        <p data-i="mp">You twisted the COIVY dial &amp; pulled a prism capsule. Drop your email to unlock your checkout code:</p>
+        <form class="modal-form" id="mForm">
+          <input type="email" required placeholder="your@email.com" />
+          <button type="submit" class="btn-obsidian" style="justify-content:center;" data-i="mbtn">UNLOCK &amp; CLAIM CODE →</button>
+        </form>
+      </div>
+      <div id="mStep2" class="hidden">
+        <span class="modal-badge">READY FOR CHECKOUT</span>
+        <h3 id="mPrize2">$10 OFF</h3>
+        <p data-i="mp2">Code applied automatically when you proceed to COIVY checkout:</p>
+        <div class="code-reveal">
+          <span id="mCode">ARCADE10</span>
+          <button type="button" class="glass-pill" id="mCopy">COPY</button>
+        </div>
+        <a href="https://coivylab.com/cart/68574025220250:1?discount=ARCADE10" id="mCheckout" class="btn-obsidian" style="width:100%;justify-content:center;">GO TO CHECKOUT →</a>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    const $ = id => document.getElementById(id);
+    const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+
+    /* ---------- CINEMATIC WEB AUDIO SYNTHESIZER ---------- */
+    let audioCtx = null, muted = false;
+    function getAudio() {
+      if (muted) return null;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+    function playImplosionSound() {
+      const ac = getAudio(); if (!ac) return;
+      const now = ac.currentTime;
+      const osc = ac.createOscillator(), g = ac.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(52, now);
+      osc.frequency.exponentialRampToValueAtTime(340, now + 0.95);
+      g.gain.setValueAtTime(0.01, now);
+      g.gain.linearRampToValueAtTime(0.24, now + 0.88);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.98);
+      osc.connect(g).connect(ac.destination);
+      osc.start(now); osc.stop(now + 1.0);
+    }
+    function playBigBangSound() {
+      const ac = getAudio(); if (!ac) return;
+      const now = ac.currentTime;
+      // Deep cinematic sub-drop
+      const sub = ac.createOscillator(), sg = ac.createGain();
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(140, now);
+      sub.frequency.exponentialRampToValueAtTime(28, now + 0.85);
+      sg.gain.setValueAtTime(0.32, now);
+      sg.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
+      sub.connect(sg).connect(ac.destination);
+      sub.start(now); sub.stop(now + 0.95);
+      // Shimmering crystal anime chord
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(f, now + i * 0.03);
+        g.gain.setValueAtTime(0.07, now + i * 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.9 + i * 0.08);
+        o.connect(g).connect(ac.destination);
+        o.start(now + i * 0.03); o.stop(now + 1.1);
+      });
+    }
+    function playRatchetTurn() {
+      const ac = getAudio(); if (!ac) return;
+      const now = ac.currentTime;
+      [0, 0.09, 0.18, 0.28, 0.38, 0.48].forEach((dt, i) => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(520 + i * 55, now + dt);
+        o.frequency.exponentialRampToValueAtTime(140, now + dt + 0.04);
+        g.gain.setValueAtTime(0.18, now + dt);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dt + 0.045);
+        o.connect(g).connect(ac.destination);
+        o.start(now + dt); o.stop(now + dt + 0.05);
+      });
+    }
+
+    /* ---------- HIGH-CONTRAST ANIME B&W IMPACT FRAME (SAKUGA FLASH!) ---------- */
+    const impC = $('impactCanvas'), impCtx = impC.getContext('2d');
+    function flashImpactFrame(durationMs = 105) {
+      impC.width = window.innerWidth; impC.height = window.innerHeight;
+      const cx = impC.width / 2, cy = impC.height / 2, maxR = Math.hypot(cx, cy) * 1.15;
+      impCtx.fillStyle = '#05070c'; impCtx.fillRect(0, 0, impC.width, impC.height);
+
+      // Stark hand-drawn anime radial speed-lines
+      for (let i = 0; i < 140; i++) {
+        const a = (i / 140) * Math.PI * 2 + (Math.random() - 0.5) * 0.04;
+        const inner = 45 + Math.random() * 140;
+        const w = 0.004 + Math.random() * 0.014;
+        impCtx.fillStyle = i % 5 === 0 ? '#9ecce6' : '#ffffff';
+        impCtx.beginPath();
+        impCtx.moveTo(cx + Math.cos(a) * inner, cy + Math.sin(a) * inner);
+        impCtx.lineTo(cx + Math.cos(a - w) * maxR, cy + Math.sin(a - w) * maxR);
+        impCtx.lineTo(cx + Math.cos(a + w) * maxR, cy + Math.sin(a + w) * maxR);
+        impCtx.closePath(); impCtx.fill();
+      }
+      // Blinding white singularity core
+      const g = impCtx.createRadialGradient(cx, cy, 4, cx, cy, 190);
+      g.addColorStop(0, '#ffffff'); g.addColorStop(0.5, '#ffffff'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      impCtx.fillStyle = g; impCtx.beginPath(); impCtx.arc(cx, cy, 190, 0, Math.PI * 2); impCtx.fill();
+
+      impC.style.opacity = '1';
+      setTimeout(() => { impC.style.opacity = '0'; }, durationMs);
+    }
+
+    /* ---------- THREE.JS WEBGL UNIVERSE + 3D MACARON CAPSULE ORBIT ---------- */
+    const glCanvas = $('glCanvas');
+    const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setClearColor(0, 0);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 140);
+    camera.position.set(0, 0, 14);
+
+    // Lighting for 3D orbiting macaron capsules
+    const lKey = new THREE.DirectionalLight(0xffffff, 2.1); lKey.position.set(5, 8, 9); scene.add(lKey);
+    const lFill = new THREE.DirectionalLight(0xd8ecff, 1.1); lFill.position.set(-7, -3, 6); scene.add(lFill);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+
+    // 1. 2,800 GPU COSMIC PARTICLES (IMPLODE -> EXPLODE -> SLOW-MO STUDIO MOTES)
+    const PCOUNT = 2800;
+    const pPos = new Float32Array(PCOUNT * 3);
+    const pHome = new Float32Array(PCOUNT * 3);
+    const pBurst = new Float32Array(PCOUNT * 3);
+    const pCol = new Float32Array(PCOUNT * 3);
+    const palette = [
+      new THREE.Color('#ffffff'), new THREE.Color('#f2aec4'),
+      new THREE.Color('#9ecce6'), new THREE.Color('#e4df57'),
+      new THREE.Color('#96de9b'), new THREE.Color('#b98ed9')
+    ];
+
+    for (let i = 0; i < PCOUNT; i++) {
+      // Spiral galaxy distribution
+      const arm = i % 3;
+      const dist = 1.4 + Math.pow(Math.random(), 0.72) * 16.5;
+      const ang = dist * 0.55 + (arm * Math.PI * 2) / 3 + (Math.random() - 0.5) * 1.1;
+      const x = Math.cos(ang) * dist;
+      const y = (Math.random() - 0.5) * (3.6 + dist * 0.25);
+      const z = Math.sin(ang) * dist - 2;
+      pHome[i * 3] = pPos[i * 3] = x;
+      pHome[i * 3 + 1] = pPos[i * 3 + 1] = y;
+      pHome[i * 3 + 2] = pPos[i * 3 + 2] = z;
+
+      // Big Bang spherical burst targets
+      const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+      const br = 5.5 + Math.random() * 14;
+      pBurst[i * 3] = Math.sin(ph) * Math.cos(th) * br;
+      pBurst[i * 3 + 1] = Math.sin(ph) * Math.sin(th) * br * 0.75;
+      pBurst[i * 3 + 2] = Math.cos(ph) * br - 3;
+
+      const c = palette[i % palette.length];
+      pCol[i * 3] = c.r; pCol[i * 3 + 1] = c.g; pCol[i * 3 + 2] = c.b;
+    }
+
+    const pGeo = new THREE.BufferGeometry();
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+    pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+
+    // Soft circular glow sprite for particles
+    const dotC = document.createElement('canvas'); dotC.width = dotC.height = 64;
+    {
+      const ctx = dotC.getContext('2d'), g = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+      g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.4, 'rgba(255,255,255,0.65)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64);
+    }
+    const pMat = new THREE.PointsMaterial({
+      size: 0.26, map: new THREE.CanvasTexture(dotC), vertexColors: true,
+      transparent: true, opacity: 0.92, depthWrite: false, blending: THREE.AdditiveBlending
+    });
+    const starField = new THREE.Points(pGeo, pMat);
+    scene.add(starField);
+
+    // Glowing White Singularity Core (ignites during implosion!)
+    const coreMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.18, 32, 32),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 })
+    );
+    scene.add(coreMesh);
+
+    // 2. 10 REALISTIC 3D TWO-TONE MACARON CAPSULES ORBITING IN STUDIO MODE!
+    const orbitGroup = new THREE.Group();
+    orbitGroup.visible = false;
+    scene.add(orbitGroup);
+
+    const capColors = [0xf2aec4, 0x9ecce6, 0xe4df57, 0x96de9b, 0xb98ed9];
+    const halfTopGeo = new THREE.SphereGeometry(0.36, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2);
+    const halfBotGeo = new THREE.SphereGeometry(0.36, 24, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2);
+    const seamGeo = new THREE.TorusGeometry(0.362, 0.014, 8, 28).rotateX(Math.PI / 2);
+    const clearMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff, roughness: 0.06, metalness: 0, transparent: true, opacity: 0.36,
+      clearcoat: 1, side: THREE.DoubleSide
+    });
+    const seamMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.78 });
+
+    const orbitCaps = [];
+    for (let i = 0; i < 10; i++) {
+      const g = new THREE.Group();
+      const botMat = new THREE.MeshPhysicalMaterial({ color: capColors[i % 5], roughness: 0.22, clearcoat: 0.75 });
+      g.add(new THREE.Mesh(halfBotGeo, botMat));
+      g.add(new THREE.Mesh(halfTopGeo, clearMat));
+      g.add(new THREE.Mesh(seamGeo, seamMat));
+      orbitGroup.add(g);
+      orbitCaps.push({
+        g, angle: (i / 10) * Math.PI * 2,
+        rx: 4.5 + (i % 2) * 1.1, ry: 1.55 + (i % 3) * 0.45, rz: 2.6 + (i % 2) * 0.7,
+        speed: 0.22 + (i % 3) * 0.05, phase: i * 0.8
+      });
+    }
+
+    /* ---------- STATE MACHINE: COSMOS -> IMPLODE -> BIG BANG -> STUDIO ---------- */
+    let stage = 'cosmos'; // 'cosmos' | 'imploding' | 'studio'
+    let stageStart = 0, orbitBoost = 0, mx = 0, my = 0;
+
+    function triggerSingularity() {
+      if (stage !== 'cosmos') return;
+      stage = 'imploding';
+      stageStart = performance.now();
+      $('cosmosUI').classList.add('gone');
+      playImplosionSound();
+
+      // At 1.05s: ANIME B&W IMPACT FRAME!
+      setTimeout(() => {
+        flashImpactFrame(110);
+      }, 1020);
+
+      // At 1.13s: BIG BANG INTO PURE-WHITE HAUTE COUTURE STUDIO!
+      setTimeout(() => {
+        stage = 'studio';
+        stageStart = performance.now();
+        playBigBangSound();
+        const sw = $('shockwave');
+        sw.classList.remove('boom'); void sw.offsetWidth; sw.classList.add('boom');
+        document.body.classList.remove('locked');
+        document.body.classList.add('studio-mode');
+        coreMesh.material.opacity = 0;
+        // Switch particles to soft studio prism motes
+        pMat.blending = THREE.NormalBlending;
+        pMat.opacity = 0.55;
+        pMat.size = 0.20;
+        orbitGroup.visible = true;
+      }, 1130);
+    }
+
+    function replayBigBang() {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      stage = 'cosmos';
+      document.body.classList.remove('studio-mode');
+      document.body.classList.add('locked');
+      orbitGroup.visible = false;
+      pMat.blending = THREE.AdditiveBlending;
+      pMat.opacity = 0.92;
+      pMat.size = 0.26;
+      camera.fov = 46; camera.updateProjectionMatrix();
+      for (let i = 0; i < PCOUNT * 3; i++) pPos[i] = pHome[i];
+      pGeo.attributes.position.needsUpdate = true;
+      $('cosmosUI').classList.remove('gone');
+    }
+
+    // Click OR Hold Ignite Button (also works by scrolling in cosmos mode!)
+    let holdTimer = null, holdVal = 0;
+    const igniteBtn = $('igniteBtn'), chargeCircle = $('chargeCircle');
+    igniteBtn.addEventListener('click', () => { if (stage === 'cosmos') triggerSingularity(); });
+    igniteBtn.addEventListener('pointerdown', () => {
+      if (stage !== 'cosmos') return;
+      igniteBtn.classList.add('charging'); holdVal = 0;
+      holdTimer = setInterval(() => {
+        holdVal = clamp(holdVal + 0.08);
+        chargeCircle.style.strokeDashoffset = 472 * (1 - holdVal);
+        if (holdVal >= 1) { clearInterval(holdTimer); triggerSingularity(); }
+      }, 30);
+    });
+    window.addEventListener('pointerup', () => {
+      if (holdTimer) { clearInterval(holdTimer); holdTimer = null; }
+      igniteBtn.classList.remove('charging');
+      chargeCircle.style.strokeDashoffset = 472;
+    });
+    window.addEventListener('wheel', e => {
+      if (stage === 'cosmos' && e.deltaY > 18) triggerSingularity();
+    }, { passive: true });
+
+    $('replayBangBtn').addEventListener('click', replayBigBang);
+    $('soundBtn').addEventListener('click', () => {
+      muted = !muted;
+      $('soundBtn').textContent = muted ? '🔇 MUTED' : '🔊 SOUND ON';
+    });
+
+    // Spec card hover shifts studio ambient aura color!
+    document.querySelectorAll('.spec-card').forEach(card => {
+      card.addEventListener('mouseenter', () => {
+        document.documentElement.style.setProperty('--ambient-glow', card.dataset.glow);
+      });
+    });
+
+    // Mouse parallax + 3D tilt on real COIVY bag
+    window.addEventListener('mousemove', e => {
+      mx = (e.clientX / window.innerWidth - 0.5) * 2;
+      my = (e.clientY / window.innerHeight - 0.5) * 2;
+      if (stage === 'studio') {
+        $('bagLevitate').style.transform = `rotateY(${mx * 10}deg) rotateX(${my * -7}deg)`;
+      }
+    }, { passive: true });
+
+    /* ---------- ACT IV: TWIST THE SINGULARITY DIAL -> MINI IMPACT FRAME -> COUPON ---------- */
+    const TIERS = [
+      { us: '$5 OFF',  jp: '¥800相当 OFF',  code: 'ARCADE5',  w: 60 },
+      { us: '$10 OFF', jp: '¥1,500相当 OFF', code: 'ARCADE10', w: 30 },
+      { us: '$15 OFF', jp: '¥2,300相当 OFF', code: 'ARCADE15', w: 10 }
+    ];
+    let currentPrize = TIERS[1], spinning = false;
+    function pickTier() {
+      let r = Math.random() * 100;
+      for (const t of TIERS) { r -= t.w; if (r < 0) return t; }
+      return TIERS[0];
+    }
+    function triggerDialSpin() {
+      if (spinning || stage !== 'studio') return;
+      spinning = true;
+      currentPrize = pickTier();
+      playRatchetTurn();
+      orbitBoost = 1.0;
+      const bagEl = $('bagLevitate');
+      bagEl.classList.remove('energize'); void bagEl.offsetWidth; bagEl.classList.add('energize');
+
+      setTimeout(() => {
+        flashImpactFrame(80);
+        playBigBangSound();
+        const sw = $('shockwave');
+        sw.classList.remove('boom'); void sw.offsetWidth; sw.classList.add('boom');
+      }, 560);
+
+      setTimeout(() => {
+        const lbl = region === 'jp' ? currentPrize.jp : currentPrize.us;
+        $('mPrize').textContent = lbl;
+        $('mPrize2').textContent = lbl;
+        $('mCode').textContent = currentPrize.code;
+        $('mCheckout').href = 'https://coivylab.com/cart/68574025220250:1?discount=' + currentPrize.code;
+        $('mStep1').classList.remove('hidden');
+        $('mStep2').classList.add('hidden');
+        $('rewardModal').classList.add('open');
+        spinning = false;
+      }, 760);
+    }
+    $('dialTrigger').addEventListener('click', triggerDialSpin);
+    $('heroSpinBtn').addEventListener('click', triggerDialSpin);
+    $('closeModal').addEventListener('click', () => $('rewardModal').classList.remove('open'));
+    $('mForm').addEventListener('submit', e => {
+      e.preventDefault();
+      $('mStep1').classList.add('hidden');
+      $('mStep2').classList.remove('hidden');
+    });
+    $('mCopy').addEventListener('click', () => {
+      navigator.clipboard?.writeText(currentPrize.code);
+      $('mCopy').textContent = 'COPIED!';
+      setTimeout(() => $('mCopy').textContent = 'COPY', 1400);
+    });
+
+    /* ---------- RESIZE & 60FPS WEBGL RENDER LOOP ---------- */
+    function resize() {
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', resize); resize();
+
+    function loop(now) {
+      const t = now * 0.001;
+      orbitBoost *= 0.94;
+
+      if (stage === 'cosmos') {
+        starField.rotation.y = t * 0.08 + mx * 0.25;
+        starField.rotation.x = my * 0.16;
+        camera.position.z = 14 + Math.sin(t * 0.6) * 0.6;
+      } else if (stage === 'imploding') {
+        const p = clamp((now - stageStart) / 1020);
+        const easeIn = p * p * p; // Furious gravitational pull into (0,0,0)!
+        for (let i = 0; i < PCOUNT; i++) {
+          const ix = i * 3;
+          const swirl = easeIn * 3.8;
+          const x0 = pHome[ix], y0 = pHome[ix + 1], z0 = pHome[ix + 2];
+          const cs = Math.cos(swirl), sn = Math.sin(swirl);
+          const rx = x0 * cs - z0 * sn, rz = x0 * sn + z0 * cs;
+          const inv = 1 - easeIn * 0.985;
+          pPos[ix] = rx * inv;
+          pPos[ix + 1] = y0 * inv;
+          pPos[ix + 2] = rz * inv;
+        }
+        pGeo.attributes.position.needsUpdate = true;
+        coreMesh.material.opacity = clamp(p * 1.4);
+        coreMesh.scale.setScalar(0.5 + easeIn * 6.5);
+        camera.fov = 46 + Math.sin(p * Math.PI) * 24;
+        camera.updateProjectionMatrix();
+      } else if (stage === 'studio') {
+        const elap = clamp((now - stageStart) / 1600);
+        const expEase = 1 - Math.pow(1 - elap, 3);
+        const scrollFade = clamp(1 - window.scrollY / (window.innerHeight * 0.85));
+        pMat.opacity = 0.52 * scrollFade;
+        orbitGroup.visible = scrollFade > 0.05;
+
+        for (let i = 0; i < PCOUNT; i++) {
+          const ix = i * 3;
+          pPos[ix] = pBurst[ix] * expEase + Math.sin(t * 0.5 + i) * 0.04;
+          pPos[ix + 1] = pBurst[ix + 1] * expEase + Math.cos(t * 0.4 + i) * 0.04;
+          pPos[ix + 2] = pBurst[ix + 2] * expEase;
+        }
+        pGeo.attributes.position.needsUpdate = true;
+        starField.rotation.y = t * 0.03 + mx * 0.12;
+
+        // 10 3D Macaron Capsules orbiting in Zero-G Planetary Ring!
+        const speedMul = 1 + orbitBoost * 9;
+        orbitCaps.forEach(c => {
+          c.angle += 0.0055 * c.speed * speedMul;
+          const radScale = (0.2 + expEase * 0.8) * (1 - orbitBoost * 0.35);
+          c.g.position.set(
+            Math.cos(c.angle) * c.rx * radScale,
+            Math.sin(c.angle * 1.4 + c.phase) * c.ry * radScale,
+            Math.sin(c.angle) * c.rz * radScale - 1.2
+          );
+          c.g.rotation.x = t * 0.6 + c.phase;
+          c.g.rotation.y = t * 0.9 + c.phase;
+          c.g.scale.setScalar(0.4 + expEase * 0.6);
+        });
+        orbitGroup.rotation.z = -0.18 + mx * 0.08;
+        orbitGroup.rotation.x = 0.14 + my * 0.06;
+
+        camera.fov += (44 - camera.fov) * 0.08;
+        camera.updateProjectionMatrix();
+      }
+
+      renderer.render(scene, camera);
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+
+    /* ---------- US / JP BILINGUAL SWITCH ---------- */
+    const DICT = {
+      us: {
+        price: '$99.00', dship: 'USD · Free Tracked Shipping (US & Japan)',
+        ct: 'ONE CAPSULE.<br />INFINITE WORLDS.',
+        cs: 'Collapse the cosmos into a single singularity—then unleash the wearable Japanese gachapon universe.',
+        ch: 'CLICK OR HOLD TO COLLAPSE THE UNIVERSE',
+        s1t: 'Panoramic Crystal Vault', s1d: 'Dust-free curved PVC showcase engineered for 10 pastel capsules, vinyl figures & pins—zero pinholes.',
+        s2t: 'Dual Clear Side Pockets', s2d: 'Signature blue & red striped side windows frame extra charms, trading cards, or mini plushies.',
+        s3t: 'Real Mechanical Turn', s3d: 'Tactile white diagonal-bar dial paired with a zippered arched chute pocket for instant street play.',
+        s4t: '10 Pastel Capsules Included', s4d: 'Ships with 10 half-clear macaron empty capsules & wide cushioned Coivy woven-tag harness.',
+        dtip: 'TWIST DIAL · WIN $15 OFF',
+        hh: 'Wear the Singularity. Carry Your Fandom.',
+        hcta1: '✦ TWIST DIAL · UNLOCK UP TO $15 OFF', hcta2: 'EXPLORE DROP #001 · $99 ↓',
+        dt: 'COIVY Arcade Display Bag Set', buybtn: 'ORDER DROP #001 · $99.00 →'
+      },
+      jp: {
+        price: '¥15,999', dship: '税込 · 日本・米国 追跡付き送料無料',
+        ct: 'ひとつのカプセル。<br />無限の宇宙。',
+        cs: '星屑を特異点へ収束させ、背負えるカプセルマシンの世界を解放する。',
+        ch: 'クリックまたは長押しで特異点を起動',
+        s1t: 'パノラマ透明ドーム窓', s1d: '10個のパステル空カプセルや推しフィギュアをホコリから守りながら美しく展示。',
+        s2t: '両サイド透明ポケット', s2d: '青と赤のラインが映えるサイド展示窓。トレカやキーホルダーも収納可能。',
+        s3t: 'リアル可動ラチェットダイヤル', s3d: '回して楽しい白色ダイヤル＆ファスナー式取り出し口ポケットを搭載。',
+        s4t: '空カプセル10個標準付属', s4d: 'マカロン半透明カプセル10個と幅広クッションCoivy織りタグ肩ベルト付き。',
+        dtip: 'ダイヤルを回して割引GET',
+        hh: '特異点を背負え。推しと歩く新時代。',
+        hcta1: '✦ ダイヤルを回して最大¥2,300相当OFF', hcta2: 'DROP #001 を見る · ¥15,999 ↓',
+        dt: 'COIVY アーケード・ディスプレイリュックセット', buybtn: 'DROP #001 を注文する · ¥15,999 →'
+      }
+    };
+    let region = 'us';
+    document.querySelectorAll('[data-r]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        region = btn.dataset.r;
+        const d = DICT[region];
+        document.querySelectorAll('[data-r]').forEach(b => b.classList.toggle('active', b.dataset.r === region));
+        $('dropPrice').textContent = d.price;
+        document.querySelectorAll('[data-i]').forEach(el => {
+          const k = el.dataset.i;
+          if (k === 'ct') el.innerHTML = d[k]; else if (d[k]) el.textContent = d[k];
+        });
+      });
+    });
+  </script>
+</body>
+</html>
